@@ -13,9 +13,9 @@
 
 ## Introduction
 
-BB_RPG_DiceSet empowers you to integrate comprehensive dice rolling mechanics into your tabletop RPG (TTRPG) development projects. It offers a user-friendly and versatile API for rolling various dice types, applying modifiers, and combining rolls for dynamic gameplay experiences.
+BB_RPG_DiceSet empowers you to integrate comprehensive dice-rolling mechanics into your tabletop RPG (TTRPG) development projects. It offers a user-friendly and versatile C# library for rolling various dice types, applying modifiers, and combining rolls for dynamic gameplay experiences.
 
-The dice rolls results are determined using a cryptographic random function and the dice distribution has been tested to be uniform within 0.25% in 100 Million Rolls, guaranteeing dice rolls to be sufficiently random but also fair in distribution.
+The dice roll results are determined using a cryptographic random function, and the dice distribution has been tested to be uniform within 0.25% in 100 million rolls, guaranteeing dice rolls to be sufficiently random but also fair in distribution.
 
 ## Features
 
@@ -28,7 +28,7 @@ The dice rolls results are determined using a cryptographic random function and 
 
 ## Installation
 
-You can install BB_RPG_DiceSet dsirectly from Visual Studio following these steps:
+You can install BB_RPG_DiceSet directly from Visual Studio following these steps:
 
 1. Right-click on your project in the Solution Explorer.
 2. Select "Manage NuGet Packages..."
@@ -43,15 +43,15 @@ nuget install BB_RPG_DiceSet
 ```
 
 ## Versions
-Here are listed the latest versions with the description of their most prominent features, see the [Changelog](CHANGELOG.md) for more details
+Here are listed the latest versions with the description of their most prominent features; see the [Changelog](CHANGELOG.md) for more details.
 - **Version 1.2.0:** Added a modifier example implementing IModifier interface
 - **Version 1.1.2:** Added dice from the standard set (d4, d6, d8, d10, d12, d20, d100)
 - **Version 1.1.1:** Bonuses can have negative values representing penalties
 
 ## Usage
 
-To get started, create an instance of the  `Die`, `DiceSet`, or  `DiceSetTray` class by providing a description of the die, dice set or dice tray.
-The description for the Dice set follows the classic notation format `<number_of_dice>d<sides>+<bonus>`. 
+To get started, create an instance of the  `Die`, `DiceSet`, or  `DiceSetTray` class by providing a description of the die, dice set, or dice tray.
+The description for the dice set follows the classic notation format `<number_of_dice>d<sides>+<bonus>`. 
 After initializing, you can use the `Roll()` method to get the total result or `RollSeparate()` to get individual results.
 In case of a `DiceSetTray` you can also call the method `RollTray()` and get a result for each element of the tray.
 
@@ -91,7 +91,7 @@ public class Example
 }
 ```
 
-### Multiple dice roll with modifiers via DiceSet
+### Multiple dice rolls with modifiers via DiceSet
 ```csharp
 using BB_RPG_DiceSet;
 
@@ -106,7 +106,7 @@ public class Example
 }
 ```
 
-### DiceSet Tray
+### Dice Set Tray
 ```csharp
 using BB_RPG_DiceSet;
 
