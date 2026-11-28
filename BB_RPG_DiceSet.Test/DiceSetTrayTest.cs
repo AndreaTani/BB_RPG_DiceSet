@@ -1,4 +1,6 @@
-﻿namespace BB_RPG_DiceSet.Test;
+﻿using BB_RPG_DiceSet.Test.Samples;
+
+namespace BB_RPG_DiceSet.Test;
 
 public class DiceSetTrayTest
 {
@@ -259,9 +261,9 @@ public class DiceSetTrayTest
         var tray = new DiceSetTray { new D20(new SequenceRandom(8, 15)), new Bonus(2) };
         IRollable rollable = tray;
 
-        int result = new ExampleAdvantageModifier().Modify(rollable);
+        DiceResult result = new AdvantageModifier().Modify(rollable);
 
-        Assert.Equal(15 + 2, result);
+        Assert.Equal(new DiceResult(15, 2), result);
     }
 
     [Fact]

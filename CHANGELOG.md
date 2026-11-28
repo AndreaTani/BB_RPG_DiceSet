@@ -19,6 +19,8 @@
 - **Breaking:** the `DiceSetTray(IRollable)` and `DiceSetTray(List<IRollable>)` constructors are replaced by `DiceSetTray(IEnumerable<IRollable>)` and collection initializers (`new DiceSetTray { new D6(), new Bonus(2) }`); `AddRange` takes an `IEnumerable<IRollable>`
 - **Breaking:** `DiceSetTray.RollTray()` returns `IReadOnlyList<DiceResult>`
 - Trays can be nested (a tray cannot contain itself, directly or through another tray), and have a `Label` (default `"Tray"`) and a `ToString()` such as `"[d6, 3d10-4, +15]"`
+- **Breaking:** `IModifier.Modify` now returns `DiceResult` instead of `int`, so modifiers keep the dice and bonus parts separate
+- **Breaking:** removed `ExampleAdvantageModifier` from the package (an advantage example will be in the README)
 
 ## Version 1.2.2
 - Fixed `DiceSetTray`: items are now stored in the tray itself, so `Count`, `foreach`, indexers and LINQ see them, and items added through a `List<IRollable>` reference are rolled too

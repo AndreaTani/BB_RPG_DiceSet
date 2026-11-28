@@ -1,19 +1,20 @@
 ﻿namespace BB_RPG_DiceSet;
 
 /// <summary>
-/// Implement this interface if you want to create ways to modify a Roll and specific game mechanics like:
-/// AdvantageModifier
-/// DisadvantageModifier
-/// CharacterTraitModifier
-/// etc...
+/// Implement this interface to create game-specific ways to modify a roll, such as
+/// advantage, disadvantage or character trait modifiers.
+/// <para>A modifier returns a <see cref="DiceResult"/> rather than a plain number, so the dice part
+/// (<see cref="DiceResult.Base"/>) and the bonus/penalty part (<see cref="DiceResult.Bonus"/>) stay separate
+/// and callers can still tell them apart, for example to spot a natural 20.</para>
 /// </summary>
 public interface IModifier
 {
     /// <summary>
-    /// Modify the result of the <see cref="IRollable"/> object
-    /// depends on your implementation
+    /// Roll <paramref name="rollable"/> and modify the result, as defined by the implementation
+    /// (for example: roll twice and keep the higher result)
     /// </summary>
-    /// <param name="rollableObject">The <see cref="IRollable"/> object whose <see cref="IRollable.Roll"/> has to be modified</param>
-    /// <returns>An <see cref="int"/> that is the modified <see cref="IRollable.Roll"/> of the <see cref="IRollable"/> object</returns>
-    int Modify(IRollable rollableObject);
+    /// <param name="rollable">The dice-like object to roll; it can be a die, a dice set, a bonus or a whole tray</param>
+    /// <returns>The modified <see cref="DiceResult"/>, with its dice part and bonus/penalty part kept separate</returns>
+    /// <exception cref="ArgumentNullException">Implementations should throw this when <paramref name="rollable"/> is <see langword="null"/></exception>
+    DiceResult Modify(IRollable rollable);
 }
