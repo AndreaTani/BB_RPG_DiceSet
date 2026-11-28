@@ -1,79 +1,78 @@
-﻿namespace BB_RPG_DiceSet
+﻿namespace BB_RPG_DiceSet;
+
+/// <summary>
+/// Standard four sided die
+/// </summary>
+public class D4 : Die
 {
     /// <summary>
-    /// Standard four sided die
+    /// Create a standard four sided die
     /// </summary>
-    public class D4 : Die
-    {
-        /// <summary>
-        /// Create a standard four sided die
-        /// </summary>
-        public D4() : base(4) { }
-    }
+    public D4() : base(4) { }
+}
 
+/// <summary>
+/// Standard six sided die
+/// </summary>
+public class D6 : Die
+{
     /// <summary>
-    /// Standard six sided die
+    /// Create a standard six sided die
     /// </summary>
-    public class D6 : Die
-    {
-        /// <summary>
-        /// Create a standard six sided die
-        /// </summary>
-        public D6() : base(6) { }
-    }
+    public D6() : base(6) { }
+}
 
+/// <summary>
+/// Standard eight sided die
+/// </summary>
+public class D8 : Die
+{
     /// <summary>
-    /// Standard eight sided die
+    /// Create a standard eight sided die
     /// </summary>
-    public class D8 : Die
-    {
-        /// <summary>
-        /// Create a standard eight sided die
-        /// </summary>
-        public D8() : base(8) { }
-    }
+    public D8() : base(8) { }
+}
 
+/// <summary>
+/// Standard ten sided die
+/// </summary>
+public class D10 : Die
+{
     /// <summary>
-    /// Standard ten sided die
+    /// Create a standard ten sided die
     /// </summary>
-    public class D10 : Die
-    {
-        /// <summary>
-        /// Create a standard ten sided die
-        /// </summary>
-        public D10() : base(10) { }
-    }
+    public D10() : base(10) { }
+}
 
+/// <summary>
+/// Standard twelve sided die
+/// </summary>
+public class D12 : Die
+{
     /// <summary>
-    /// Standard twelve sided die
+    /// Create a standard twelve sided die
     /// </summary>
-    public class D12 : Die
-    {
-        /// <summary>
-        /// Create a standard twelve sided die
-        /// </summary>
-        public D12() : base(12) { }
-    }
+    public D12() : base(12) { }
+}
 
+/// <summary>
+/// Standard twenty sided die
+/// </summary>
+public class D20 : Die
+{
     /// <summary>
-    /// Standard twenty sided die
+    /// Create a standard twenty sided die
     /// </summary>
-    public class D20 : Die
-    {
-        /// <summary>
-        /// Create a standard twenty sided die
-        /// </summary>
-        public D20() : base(20) { }
-    }
+    public D20() : base(20) { }
+}
 
+/// <summary>
+/// Standard one hundred sided (aka percentile) die
+/// </summary>
+public class D100 : Die
+{
     /// <summary>
-    /// Standard one hundred sided (aka percentile) die
+    /// Create a standard one hundred sided die
     /// </summary>
-    public class D100 : Die
-    {
-        /// <summary>
-        /// Create a standard one hundred sided die
-        /// </summary>
-        public D100() : base(100) { }
-    }
+    public D100() : base(100) { }
 }

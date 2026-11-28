@@ -18,18 +18,18 @@ trim_trailing_whitespace = false
 charset = utf-8-bom
 
 # Namespaces and usings
-csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_namespace_declarations = file_scoped:warning
 dotnet_sort_system_directives_first = true
 csharp_using_directive_placement = outside_namespace:warning
 
 # var and expression bodies
-csharp_style_var_when_type_is_apparent = true:suggestion
-csharp_style_expression_bodied_properties = true:suggestion
-csharp_style_expression_bodied_accessors = true:suggestion
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_expression_bodied_properties = true:warning
+csharp_style_expression_bodied_accessors = true:warning
 
 # Braces and new lines (Allman style, as in the existing code)
 csharp_new_line_before_open_brace = all
-csharp_prefer_braces = when_multiline:suggestion
+csharp_prefer_braces = when_multiline:warning
 
 # Naming: private fields start with an underscore
 dotnet_naming_rule.private_fields_underscore.severity = warning
@@ -42,3 +42,32 @@ dotnet_naming_style.underscore_camel.capitalization = camel_case
 
 # The package and namespace keep their name BB_RPG_DiceSet (decision D2)
 dotnet_diagnostic.CA1707.severity = none
+
+# Naming: the standard .NET conventions
+# (https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/identifier-names)
+dotnet_naming_rule.interfaces_begin_with_i.severity = warning
+dotnet_naming_rule.interfaces_begin_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_begin_with_i.style = begins_with_i
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.begins_with_i.required_prefix = I
+dotnet_naming_style.begins_with_i.capitalization = pascal_case
+
+# Constants are PascalCase, not UPPER_CASE (also private ones)
+dotnet_naming_rule.constants_pascal_case.severity = warning
+dotnet_naming_rule.constants_pascal_case.symbols = constants
+dotnet_naming_rule.constants_pascal_case.style = pascal_case
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+
+dotnet_naming_rule.types_and_members_pascal_case.severity = warning
+dotnet_naming_rule.types_and_members_pascal_case.symbols = types_and_members
+dotnet_naming_rule.types_and_members_pascal_case.style = pascal_case
+dotnet_naming_symbols.types_and_members.applicable_kinds = namespace, class, struct, enum, delegate, method, property, event
+
+dotnet_naming_rule.parameters_and_locals_camel_case.severity = warning
+dotnet_naming_rule.parameters_and_locals_camel_case.symbols = parameters_and_locals
+dotnet_naming_rule.parameters_and_locals_camel_case.style = camel_case
+dotnet_naming_symbols.parameters_and_locals.applicable_kinds = parameter, local
+
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.camel_case.capitalization = camel_case
