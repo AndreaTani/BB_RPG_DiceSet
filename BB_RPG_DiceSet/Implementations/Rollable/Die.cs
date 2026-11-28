@@ -1,6 +1,4 @@
-﻿using System.Security.Cryptography;
-
-namespace BB_RPG_DiceSet;
+﻿namespace BB_RPG_DiceSet;
 
 /// <summary>
 /// Models a generic game die, like a standard 6 sided die or a polyhedric die. Implements the <see cref="IRollable"/> interface
@@ -8,24 +6,27 @@ namespace BB_RPG_DiceSet;
 public class Die : IRollable
 {
     private readonly int _sides;
+    private readonly IRandomSource _random;
     private string _label;
 
     /// <summary>
     /// Create a game die with a positive <see cref="int"/> number of sides
     /// </summary>
     /// <param name="sides">number of sides</param>
-    public Die(int sides)
+    /// <param name="random">The source of random numbers for the rolls; <see langword="null"/> uses <see cref="CryptoRandomSource.Instance"/></param>
+    public Die(int sides, IRandomSource? random = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(sides, 1);
 
         _sides = sides;
+        _random = random ?? CryptoRandomSource.Instance;
         _label = $"D{sides}";
     }
 
     /// <inheritdoc/>
     public int Roll()
     {
-        return RandomNumberGenerator.GetInt32(1, _sides + 1);
+        return _random.Next(1, _sides + 1);
     }
 
     /// <inheritdoc/>

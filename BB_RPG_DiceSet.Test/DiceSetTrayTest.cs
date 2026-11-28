@@ -138,4 +138,25 @@ public class DiceSetTrayTest
         }
         return rollables;
     }
+
+    [Fact]
+    public void GivenTrayWithFedRandom_WhenRolled_ThenResultsAreTheSumOfTheItems()
+    {
+        var tray = new DiceSetTray();
+        tray.Add(new D6(new SequenceRandom(5)));
+        tray.Add(new DiceSet("3d10-4", new SequenceRandom(10, 2, 7)));
+        tray.Add(new Bonus(15));
+
+        List<DiceResult> results = tray.RollTray();
+        Assert.Equal(3, results.Count);
+        Assert.Equal(5, results[0].Base);
+        Assert.Equal(19, results[1].Base);
+        Assert.Equal(-4, results[1].Bonus);
+        Assert.Equal(15, results[2].Bonus);
+
+        DiceResult separate = tray.RollSeparate();
+        Assert.Equal(5 + 19, separate.Base);
+        Assert.Equal(-4 + 15, separate.Bonus);
+        Assert.Equal(5 + 19 - 4 + 15, tray.Roll());
+    }
 }

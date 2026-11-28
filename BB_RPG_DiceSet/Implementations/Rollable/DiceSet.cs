@@ -13,6 +13,7 @@ public partial class DiceSet : IRollable
     private readonly int _numberOfDice;
     private readonly int _numberOfSides;
     private readonly int _bonus;
+    private readonly IRandomSource _random;
 
     private readonly int _min;
     private readonly int _max;
@@ -23,8 +24,9 @@ public partial class DiceSet : IRollable
     /// Create a set of uniform dice plus a bonus/penalty
     /// </summary>
     /// <param name="description">Must be a string in the classic form like NdT+B where N: Number of dice, T: Type of dice, B: bonus/penalty</param>
+    /// <param name="random">The source of random numbers for the rolls; <see langword="null"/> uses <see cref="CryptoRandomSource.Instance"/></param>
     /// <exception cref="ArgumentException"></exception>
-    public DiceSet(string description)
+    public DiceSet(string description, IRandomSource? random = null)
     {
         ArgumentNullException.ThrowIfNull(description);
 
@@ -35,6 +37,7 @@ public partial class DiceSet : IRollable
         }
 
         _label = description;
+        _random = random ?? CryptoRandomSource.Instance;
 
         string numberOfDiceDefinition = match.Groups[1].Value;
         string numberOfSidesDefinition = match.Groups[2].Value;
@@ -58,13 +61,11 @@ public partial class DiceSet : IRollable
     /// <inheritdoc/>
     public DiceResult RollSeparate()
     {
-        var die = new Die(_numberOfSides);
-
         var diceResult = new DiceResult { Base = 0, Bonus = 0 };
 
         for (int i = 0; i < _numberOfDice; i++)
         {
-            diceResult.Base += die.Roll();
+            diceResult.Base += _random.Next(1, _numberOfSides + 1);
         }
 
         diceResult.Bonus = _bonus;

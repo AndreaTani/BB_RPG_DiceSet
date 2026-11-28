@@ -62,4 +62,25 @@ public class DiceSetTest
             Assert.Equal(3, result.Bonus);
         }
     }
+
+    [Fact]
+    public void GivenDiceSetWithFedRandom_WhenRollSeparate_ThenBaseIsTheSumOfTheFedRolls()
+    {
+        var diceSet = new DiceSet("2d4+2", new SequenceRandom(3, 1));
+
+        DiceResult result = diceSet.RollSeparate();
+
+        Assert.Equal(4, result.Base);
+        Assert.Equal(2, result.Bonus);
+        Assert.Equal(6, result.Total);
+    }
+
+    [Fact]
+    public void GivenDiceSetWithFedRandom_WhenRolledTwice_ThenEachRollUsesTheNextValues()
+    {
+        var diceSet = new DiceSet("2d6-1", new SequenceRandom(6, 6, 1, 2));
+
+        Assert.Equal(11, diceSet.Roll());
+        Assert.Equal(2, diceSet.Roll());
+    }
 }

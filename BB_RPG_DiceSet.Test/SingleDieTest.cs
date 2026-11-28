@@ -22,4 +22,39 @@ public class SingleDieTest
         // Then
         Assert.InRange(result, 1, sides);
     }
+
+    [Theory]
+    [InlineData(6, 1)]
+    [InlineData(6, 6)]
+    [InlineData(20, 13)]
+    public void GivenDieWithFedRandom_WhenRoll_ThenReturnsTheFedValue(int sides, int fedValue)
+    {
+        var die = new Die(sides, new SequenceRandom(fedValue));
+
+        Assert.Equal(fedValue, die.Roll());
+
+        DiceResult result = die.RollSeparate();
+        Assert.Equal(fedValue, result.Base);
+        Assert.Equal(0, result.Bonus);
+    }
+
+    [Fact]
+    public void GivenStandardDiceWithFedRandom_WhenRoll_ThenReturnTheirHighestFace()
+    {
+        Die[] dice =
+        [
+            new D4(new SequenceRandom(4)),
+            new D6(new SequenceRandom(6)),
+            new D8(new SequenceRandom(8)),
+            new D10(new SequenceRandom(10)),
+            new D12(new SequenceRandom(12)),
+            new D20(new SequenceRandom(20)),
+            new D100(new SequenceRandom(100)),
+        ];
+
+        foreach (Die die in dice)
+        {
+            Assert.Equal(die.Max(), die.Roll());
+        }
+    }
 }
