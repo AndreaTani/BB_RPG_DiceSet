@@ -1,6 +1,4 @@
-﻿using FluentAssertions;
-
-namespace BB_RPG_DiceSet.Test
+﻿namespace BB_RPG_DiceSet.Test
 {
     public class DiceSetTest
     {
@@ -16,7 +14,7 @@ namespace BB_RPG_DiceSet.Test
         {
             Action a = () => new DiceSet(definition);
 
-            a.Should().Throw<ArgumentException>();
+            Assert.Throws<ArgumentException>(a);
         }
 
         [Theory]
@@ -34,7 +32,7 @@ namespace BB_RPG_DiceSet.Test
             int result = diceSet.Roll();
 
             // Then
-            result.Should().BeInRange(min, max);
+            Assert.InRange(result, min, max);
         }
 
         [Theory]
@@ -49,7 +47,7 @@ namespace BB_RPG_DiceSet.Test
 
             for (int i = 0; i < 10_000; i++)
             {
-                diceSet.Roll().Should().BeInRange(min, max);
+                Assert.InRange(diceSet.Roll(), min, max);
             }
         }
 
@@ -62,8 +60,8 @@ namespace BB_RPG_DiceSet.Test
             {
                 DiceResult result = diceSet.RollSeparate();
 
-                result.Base.Should().BeInRange(2, 12);
-                result.Bonus.Should().Be(3);
+                Assert.InRange(result.Base, 2, 12);
+                Assert.Equal(3, result.Bonus);
             }
         }
     }

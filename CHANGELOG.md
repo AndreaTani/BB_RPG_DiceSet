@@ -4,6 +4,7 @@
 - **Breaking:** the package now targets .NET 10 (`net10.0`) only. Apps on .NET 6, 8 or 9 should stay on 1.2.2
 - The package now ships its XML documentation file, so IntelliSense shows the descriptions of every public member, and a symbols package (`.snupkg`) for debugging
 - Package metadata cleaned up: no more license-acceptance prompt on install, clearer authors, description and tags
+- Tests moved to xUnit v3 on Microsoft.Testing.Platform, and the 1.7-billion-roll distribution test replaced by chi-square tests that run in seconds
 
 ## Version 1.2.2
 - Fixed `DiceSetTray`: items are now stored in the tray itself, so `Count`, `foreach`, indexers and LINQ see them, and items added through a `List<IRollable>` reference are rolled too

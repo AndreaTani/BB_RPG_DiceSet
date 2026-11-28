@@ -1,6 +1,4 @@
-﻿using FluentAssertions;
-
-namespace BB_RPG_DiceSet.Test
+﻿namespace BB_RPG_DiceSet.Test
 {
     public class DiceSetTrayTest
     {
@@ -36,9 +34,9 @@ namespace BB_RPG_DiceSet.Test
             tray.Add(die);
             tray.Add(bonus);
 
-            tray.Count.Should().Be(2);
-            tray.Should().Equal(die, bonus);
-            tray.ToList().Should().HaveCount(2);
+            Assert.Equal(2, tray.Count);
+            Assert.Equal(new IRollable[] { die, bonus }, tray);
+            Assert.Equal(2, tray.ToList().Count);
         }
 
         [Fact]
@@ -48,8 +46,8 @@ namespace BB_RPG_DiceSet.Test
 
             var tray = new DiceSetTray(die);
 
-            tray.Count.Should().Be(1);
-            tray[0].Should().BeSameAs(die);
+            Assert.Single(tray);
+            Assert.Same(die, tray[0]);
         }
 
         [Fact]
@@ -59,9 +57,9 @@ namespace BB_RPG_DiceSet.Test
 
             tray.AddRange(new List<IRollable> { new DiceSet("2d6"), new Bonus(3) });
 
-            tray.Count.Should().Be(3);
-            tray.Min().Should().Be(1 + 2 + 3);
-            tray.Max().Should().Be(4 + 12 + 3);
+            Assert.Equal(3, tray.Count);
+            Assert.Equal(1 + 2 + 3, tray.Min());
+            Assert.Equal(4 + 12 + 3, tray.Max());
         }
 
         [Fact]
@@ -73,11 +71,11 @@ namespace BB_RPG_DiceSet.Test
             // List<T>.Add, not the DiceSetTray.Add that hides it
             asList.Add(new Bonus(5));
 
-            tray.Count.Should().Be(1);
-            tray.Roll().Should().Be(5);
-            tray.RollTray().Should().HaveCount(1);
-            tray.Min().Should().Be(5);
-            tray.Max().Should().Be(5);
+            Assert.Single(tray);
+            Assert.Equal(5, tray.Roll());
+            Assert.Single(tray.RollTray());
+            Assert.Equal(5, tray.Min());
+            Assert.Equal(5, tray.Max());
         }
 
         [Fact]
@@ -89,9 +87,9 @@ namespace BB_RPG_DiceSet.Test
             source.Add(new Bonus(100));
             tray.Add(new Bonus(10));
 
-            tray.Count.Should().Be(3);
-            tray.Roll().Should().Be(13);
-            source.Should().HaveCount(3);
+            Assert.Equal(3, tray.Count);
+            Assert.Equal(13, tray.Roll());
+            Assert.Equal(3, source.Count);
         }
 
         [Fact]
@@ -104,13 +102,13 @@ namespace BB_RPG_DiceSet.Test
 
             for (int i = 0; i < 1_000; i++)
             {
-                tray.Roll().Should().BeInRange(tray.Min(), tray.Max());
+                Assert.InRange(tray.Roll(), tray.Min(), tray.Max());
 
                 DiceResult separate = tray.RollSeparate();
-                separate.Base.Should().BeInRange(1 + 3, 6 + 30);
-                separate.Bonus.Should().Be(-4 + 15);
+                Assert.InRange(separate.Base, 1 + 3, 6 + 30);
+                Assert.Equal(-4 + 15, separate.Bonus);
 
-                tray.RollTray().Should().HaveCount(3);
+                Assert.Equal(3, tray.RollTray().Count);
             }
         }
 
