@@ -1,13 +1,26 @@
 ﻿# BB_RPG_DiceSet
 
+[![CI](https://github.com/AndreaTani/BB_RPG_DiceSet/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreaTani/BB_RPG_DiceSet/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/BB_RPG_DiceSet.svg)](https://www.nuget.org/packages/BB_RPG_DiceSet)
+
 ## Table of Contents
 
 - [Introduction](#introduction)
-- [Installation](#installation)
 - [Features](#features)
-- [Version History](#versions)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Versions](#versions)
 - [Usage](#usage)
-- [Examples](#examples)
+  - [Standard and custom dice](#standard-and-custom-dice)
+  - [Dice sets and dice notation](#dice-sets-and-dice-notation)
+  - [Bonuses and penalties](#bonuses-and-penalties)
+  - [Roll results](#roll-results)
+  - [Labels, minimum, maximum and notation](#labels-minimum-maximum-and-notation)
+  - [Dice trays](#dice-trays)
+  - [Repeatable rolls with a seed](#repeatable-rolls-with-a-seed)
+  - [Modifiers: an advantage example](#modifiers-an-advantage-example)
+- [Randomness and fairness](#randomness-and-fairness)
+- [Migrating from 1.x to 2.0](#migrating-from-1x-to-20)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -15,129 +28,300 @@
 
 BB_RPG_DiceSet empowers you to integrate comprehensive dice-rolling mechanics into your tabletop RPG (TTRPG) development projects. It offers a user-friendly and versatile C# library for rolling various dice types, applying modifiers, and combining rolls for dynamic gameplay experiences.
 
-The dice roll results are determined using a cryptographic random function, and the dice distribution has been tested to be uniform within 0.25% in 100 million rolls, guaranteeing dice rolls to be sufficiently random but also fair in distribution.
+By default the dice are rolled with a cryptographically secure random number generator, so rolls are fair and cannot be predicted; you can also plug in a seeded source to replay the same rolls.
 
 ## Features
 
-- Standard Dice Types: Roll any of the commonly used dice types, including d4, d6, d8, d10, d12, d20, and d100.
-- Custom Dice Types: Create dice with any number of sides using the Die class constructor. This allows you to define unique dice types like D32 or D7 for specialized game mechanics.
-- Multiple Dice Roll using Dice Set: Specify the number of dice and their type with a concise notation like "3d10" to roll three ten-sided dice simultaneously.
-- Dice impermanency: every call to the Roll() method performs a new roll of the IRollable object
-- Modifiers: Apply bonuses or penalties directly within the notation. For example, "3d10+5" rolls three ten-sided dice and adds a +5 modifier to the final result.
-- Dice Trays: Combine a variety of dice rolls (including dice sets and bonuses). This allows you to efficiently roll multiple dice types together and potentially track individual results.
+- Standard dice types: roll any of the commonly used dice, d4, d6, d8, d10, d12, d20 and d100.
+- Custom dice types: create dice with any number of sides with the `Die` class, like a d32 or a d7 for special game mechanics.
+- Dice sets with dice notation: write `"3d10+5"` to roll three ten-sided dice and add 5. Parsing is strict, with `Parse` and `TryParse` and clear error messages.
+- Bonuses and penalties: fixed values added to a roll, like +2 or -3.
+- Separate results: every roll can return the dice part and the bonus part apart, for example to spot a natural 20.
+- Dice trays: combine dice, dice sets, bonuses and even other trays, and roll them together or one by one.
+- Modifiers: implement `IModifier` for game-specific rules like advantage or disadvantage.
+- Pluggable randomness: cryptographic by default, or seeded for replays and tests.
+- Every call to `Roll()` performs a new roll.
 
+## Requirements
+
+- .NET 10 or later.
+- Apps on .NET 6, 8 or 9 can keep using version 1.2.2.
 
 ## Installation
 
-You can install BB_RPG_DiceSet directly from Visual Studio following these steps:
+From the command line:
+
+```bash
+dotnet add package BB_RPG_DiceSet
+```
+
+Or directly from Visual Studio:
 
 1. Right-click on your project in the Solution Explorer.
 2. Select "Manage NuGet Packages..."
 3. In the search bar, type "BB_RPG_DiceSet".
 4. Select the package and click "Install".
 
-
-Or you can install it via NuGet Package Manager Console:
-
-```bash
-nuget install BB_RPG_DiceSet
-```
-
 ## Versions
-Here are listed the latest versions with the description of their most prominent features, see the [Changelog](CHANGELOG.md) for more details
-- **Version 1.2.2:** DiceSetTray now works as a normal list (Count, foreach, LINQ), plus README fixes
-- **Version 1.2.1:** Fixed minor bugs
-- **Version 1.2.0:** Added a modifier example implementing IModifier interface
-- **Version 1.1.2:** Added dice from the standard set (d4, d6, d8, d10, d12, d20, d100)
+
+Here are listed the latest versions with their most prominent changes; see the [Changelog](CHANGELOG.md) for the full history.
+
+- **Version 2.0.0:** redesigned API for .NET 10 (see [Migrating from 1.x to 2.0](#migrating-from-1x-to-20)) and seedable random sources for repeatable rolls
+- **Version 1.2.2:** DiceSetTray works as a normal list (Count, foreach, LINQ); the last version for .NET 6, 8 and 9
 
 ## Usage
 
-To get started, create an instance of the  `Die`, `DiceSet`, or  `DiceSetTray` class by providing a description of the die, dice set, or dice tray.
-The description for the dice set follows the classic notation format `<number_of_dice>d<sides>+<bonus>`. 
-After initializing, you can use the `Roll()` method to get the total result or `RollSeparate()` to get individual results.
-In case of a `DiceSetTray` you can also call the method `RollTray()` and get a result for each element of the tray.
+Create a `Die`, a `DiceSet`, a `Bonus` or a `DiceSetTray`, then call `Roll()` to get the total, or `RollSeparate()` to get the dice part and the bonus part apart. A `DiceSetTray` can also roll each of its items separately with `RollTray()`.
 
-## Examples
+All the examples below use:
 
-Here's an example demonstrating how to use the library to simulate different dice rolls:
-
-### Single standard die
 ```csharp
 using BB_RPG_DiceSet;
+```
 
-public class Example
+### Standard and custom dice
+
+```csharp
+Die d20 = new D20();         // a classic twenty-sided die
+int result = d20.Roll();     // 1 to 20
+Console.WriteLine($"d20: {result}");
+
+Die d32 = new Die(32);       // a custom die with 32 sides
+Console.WriteLine($"d32: {d32.Roll()}");
+```
+
+### Dice sets and dice notation
+
+A dice set uses the classic notation `NdS+B`: `N` dice (optional, 1 if missing) with `S` sides, plus an optional bonus `+B` or penalty `-B`. Uppercase `D` and spaces are accepted: `"2D6 + 3"`.
+
+```csharp
+// The constructor and Parse do the same thing
+var fireball = new DiceSet("8d6");
+var attack = DiceSet.Parse("1d20+5");
+Console.WriteLine($"Fireball: {fireball.Roll()}, attack: {attack.Roll()}");
+
+// TryParse never throws: use it for input typed by a user
+if (DiceSet.TryParse("3d10-4", out DiceSet? damage))
 {
-  public static void Main(string[] args)
-  {
-    Die die = new D20(); // Create a classic d20 die object
-    int result = die.Roll(); // Roll the die
+    Console.WriteLine($"Damage: {damage.Roll()}");
+}
 
-    Console.WriteLine("Result: {0}", result);
-  }
+// Invalid notation throws an ArgumentException that says why
+try
+{
+    DiceSet.Parse("0d6");
+}
+catch (ArgumentException ex)
+{
+    Console.WriteLine(ex.Message);
+    // The number of dice in '0d6' must be at least 1. (Parameter 'notation')
 }
 ```
 
-### Single custom die
+The whole string must be valid notation: `"3d6x"` or `"hello d20 world"` are rejected, and so are `"0d6"`, `"d0"` and numbers too large for an `int`.
+
+### Bonuses and penalties
+
 ```csharp
-using BB_RPG_DiceSet;
+var strength = new Bonus(3);   // always rolls 3
+var curse = new Bonus(-2);     // a penalty, always rolls -2
+Console.WriteLine($"{strength.Roll()} and {curse.Roll()}");
+```
 
-public class Example
+### Roll results
+
+`RollSeparate()` returns a `DiceResult` with the dice part (`Base`), the bonus part (`Bonus`) and their sum (`Total`). Results with the same parts are equal, and a result can be deconstructed.
+
+```csharp
+DiceResult result = new DiceSet("1d20+5").RollSeparate();
+Console.WriteLine($"Dice: {result.Base}, bonus: {result.Bonus}, total: {result.Total}");
+
+if (result.Base == 20)
 {
-  public static void Main(string[] args)
-  {
-    Die die = new Die(32); // Create a custom d32 die object
-    int result = die.Roll(); // Roll the die
+    Console.WriteLine("Natural 20!");
+}
 
-    Console.WriteLine("Result: {0}", result);
-  }
+var (dice, bonus) = result;  // deconstruction
+Console.WriteLine($"{dice} + {bonus}");
+```
+
+### Labels, minimum, maximum and notation
+
+Every rollable item has a `Label` you can change, and `Min` and `Max` properties with the lowest and highest possible roll. `ToString()` returns the dice notation.
+
+```csharp
+var damage = new DiceSet("2d6+3") { Label = "Sword damage" };
+Console.WriteLine($"{damage.Label}: {damage.Min} to {damage.Max}");  // Sword damage: 5 to 15
+
+Console.WriteLine(new D20().ToString());           // d20
+Console.WriteLine(new DiceSet("d20").ToString());  // 1d20
+Console.WriteLine(new Bonus(-3).ToString());       // -3
+Console.WriteLine($"{damage.Count} dice with {damage.Sides} sides, bonus {damage.Bonus}");
+```
+
+### Dice trays
+
+A `DiceSetTray` groups dice, dice sets, bonuses and other trays, and is itself rollable.
+
+```csharp
+// For example a special damage with several dice types and a bonus
+var tray = new DiceSetTray
+{
+    new D6(),
+    new DiceSet("3d10-4"),
+    new Bonus(15),
+};
+
+// Roll the entire tray for a total number
+Console.WriteLine($"Tray: {tray}, result: {tray.Roll()}");  // Tray: [d6, 3d10-4, +15], result: ...
+
+// Roll the tray for the dice result and the bonus result separately
+DiceResult separate = tray.RollSeparate();
+Console.WriteLine($"Base = {separate.Base}, Bonus = {separate.Bonus}");
+
+// Roll every item in the tray and get one result per item, in order
+foreach (DiceResult item in tray.RollTray())
+{
+    Console.WriteLine($"Item: Base = {item.Base}, Bonus = {item.Bonus}");
+}
+
+// Trays can be nested, and LINQ works over the items
+var fullAttack = new DiceSetTray { new D20(), tray };
+Console.WriteLine($"{fullAttack} from {fullAttack.Min} to {fullAttack.Max}");
+Console.WriteLine($"Dice in the tray: {tray.OfType<Die>().Count()}");
+```
+
+### Repeatable rolls with a seed
+
+`Die`, the standard dice and `DiceSet` take an optional `IRandomSource`. The default is `CryptoRandomSource`; a `SeededRandomSource` gives the same rolls every time for the same seed, which is useful to replay a game session or to write tests. You can also implement `IRandomSource` yourself.
+
+```csharp
+var first = new DiceSet("4d6", new SeededRandomSource(42));
+var second = new DiceSet("4d6", new SeededRandomSource(42));
+
+Console.WriteLine(first.Roll() == second.Roll());  // True: same seed, same rolls
+```
+
+A `SeededRandomSource` is not thread-safe (use one per thread or game session) and its rolls can be predicted from the seed, so don't use it where fairness against cheating matters.
+
+### Modifiers: an advantage example
+
+Implement `IModifier` to create game-specific rules. `Modify` returns a `DiceResult`, so the dice part and the bonus part stay separate. This example rolls twice and keeps the higher total, as in the "advantage" rule of many games:
+
+```csharp
+public sealed class AdvantageModifier : IModifier
+{
+    public DiceResult Modify(IRollable rollable)
+    {
+        ArgumentNullException.ThrowIfNull(rollable);
+
+        DiceResult first = rollable.RollSeparate();
+        DiceResult second = rollable.RollSeparate();
+
+        return second.Total > first.Total ? second : first;  // on a tie, keep the first
+    }
 }
 ```
 
-### Multiple dice rolls with modifiers via DiceSet
 ```csharp
-using BB_RPG_DiceSet;
+DiceResult attack = new AdvantageModifier().Modify(new DiceSet("1d20+5"));
+Console.WriteLine($"Attack with advantage: {attack.Total} (natural {attack.Base})");
+```
 
-public class Example
+It works with any `IRollable`: a die, a dice set, a bonus or a whole tray.
+
+## Randomness and fairness
+
+By default every roll uses .NET's cryptographically secure random number generator (`RandomNumberGenerator`). The fairness of every standard die (d4, d6, d8, d10, d12, d20 and d100) is checked by a chi-square goodness-of-fit test that rolls 1,000 times per face and fails if the distribution is not uniform at a significance level of 0.001. These tests run in CI on every push.
+
+## Migrating from 1.x to 2.0
+
+Version 2.0 targets .NET 10 and modernizes the API. Each breaking change, with the 1.x code and the 2.0 code:
+
+**Target framework.** The package targets `net10.0` only. Move your app to .NET 10, or stay on 1.2.2 for .NET 6, 8 or 9.
+
+**Labels.** `GetLabel()` and `SetLabel()` are replaced by the `Label` property.
+
+```csharp
+// 1.x
+die.SetLabel("Attack");
+string label = die.GetLabel();
+
+// 2.0
+die.Label = "Attack";
+string label = die.Label;
+```
+
+**Minimum and maximum.** `Min()` and `Max()` are properties.
+
+```csharp
+// 1.x
+int range = diceSet.Max() - diceSet.Min();
+
+// 2.0
+int range = diceSet.Max - diceSet.Min;
+```
+
+**DiceResult.** It is a `readonly record struct`: create it with its constructor, its parts are read-only, and results with the same parts are equal.
+
+```csharp
+// 1.x
+var result = new DiceResult { Base = 7, Bonus = 3 };
+result.Bonus += 1;
+
+// 2.0
+var result = new DiceResult(7, 3);
+result = result with { Bonus = result.Bonus + 1 };
+```
+
+**Strict dice notation.** The whole string must be valid notation. Input that 1.x silently accepted, such as `"3d6x"` (read as 3d6) or `"hello d20 world"` (read as d20), now throws an `ArgumentException`, as do `"0d6"` and `"d0"`. Use `TryParse` for input you don't control.
+
+```csharp
+// 1.x
+var dice = new DiceSet(userInput);  // accepted almost anything containing "d" and a number
+
+// 2.0
+if (!DiceSet.TryParse(userInput, out DiceSet? dice))
 {
-  public static void Main(string[] args)
-  {
-    int result = new DiceSet("3d10+5").Roll(); // Roll 3d10 with a +5 modifier
-
-    Console.WriteLine("Result: {0}", result);
-  }
+    Console.WriteLine($"'{userInput}' is not valid dice notation");
 }
 ```
 
-### Dice Set Tray
+**DiceSetTray.** The tray no longer inherits `List<IRollable>`: `Add`, `AddRange`, `Remove`, `Clear`, `Count`, the indexer, `foreach` and LINQ still work, the other `List` methods are gone. The single-item and `List` constructors are replaced by a collection constructor and collection initializers, and `RollTray()` returns an `IReadOnlyList<DiceResult>`. Because `Min` and `Max` are tray properties, use `tray.Select(i => i.Max).Max()` instead of LINQ's `tray.Max(i => i.Max)`.
+
 ```csharp
-using BB_RPG_DiceSet;
+// 1.x
+var tray = new DiceSetTray(new Die(6));
+tray.AddRange(new List<IRollable> { new Bonus(2) });
+List<DiceResult> results = tray.RollTray();
+List<IRollable> items = tray;
 
-// Simulate a dice tray, for example a special damage with multiple dice types and a bonus
-// Create the dice tray
-DiceSetTray tray = new DiceSetTray();
-// add a new d6
-tray.Add(new Die(6));
-// add a new set of 3 ten-sided dice plus a penalty of 4
-tray.Add(new DiceSet("3d10-4"));
-// add a separate bonus
-tray.Add(new Bonus(15));
+// 2.0
+var tray = new DiceSetTray { new Die(6), new Bonus(2) };
+IReadOnlyList<DiceResult> results = tray.RollTray();
+IReadOnlyList<IRollable> items = tray;
+```
 
-// roll the entire tray for a total number
-int result = tray.Roll();
-Console.WriteLine($"Dice Set Result: {result}");
+**IModifier.** `Modify` returns a `DiceResult` instead of an `int`.
 
-// roll the dice tray for dice result and bonus result separeately
-DiceResult setresult = tray.RollSeparate();
-Console.WriteLine($"Separated Results: Base = {setresult.Base}, Bonus = {setresult.Bonus}");
+```csharp
+// 1.x
+public int Modify(IRollable rollableObject) => Math.Max(rollableObject.Roll(), rollableObject.Roll());
 
-// roll every element present in the tray separately and obtain
-// a list of separate results (die and bonus) for each element
-List<DiceResult> resultList = tray.RollTray();
-foreach (DiceResult item in resultList)
+// 2.0
+public DiceResult Modify(IRollable rollable)
 {
-	Console.WriteLine($"Tray item Results: Base = {item.Base}, Bonus = {item.Bonus}");
+    DiceResult first = rollable.RollSeparate();
+    DiceResult second = rollable.RollSeparate();
+    return second.Total > first.Total ? second : first;
 }
 ```
+
+**ExampleAdvantageModifier.** It was a sample, so it is no longer in the package. Copy the [advantage example](#modifiers-an-advantage-example) into your project if you used it.
+
+**Optional random source.** `Die(int)` and `DiceSet(string)` became `Die(int, IRandomSource? random = null)` and `DiceSet(string, IRandomSource? random = null)`. Your source code compiles unchanged, but apps or libraries compiled against 1.x must be recompiled against 2.0.
+
+**ToString.** `Die`, `Bonus`, `DiceSet` and `DiceSetTray` now return dice notation, such as `"d20"`, `"+2"`, `"2d6+3"` and `"[d6, +2]"`, instead of the type name.
 
 ## Contributing
 
