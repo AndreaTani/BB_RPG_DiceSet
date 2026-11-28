@@ -1,0 +1,167 @@
+﻿@page "/"
+
+<PageTitle>BB_RPG_DiceSet: try it online</PageTitle>
+
+<section class="card">
+    <h2>Roll dice notation</h2>
+    <p class="hint">
+        Type <code>NdS+B</code>: N dice with S sides, plus an optional bonus or penalty.
+        For example <code>2d6+3</code>, <code>d20</code> or <code>3d10-4</code>.
+    </p>
+
+    <form class="row" @onsubmit="RollNotation">
+        <label class="visually-hidden" for="notation">Dice notation</label>
+        <input id="notation" class="notation-input" @bind="_notation" @bind:event="oninput"
+               placeholder="2d6+3" autocomplete="off" spellcheck="false" />
+        <button type="submit" class="primary">Roll</button>
+    </form>
+
+    <div class="quick-picks">
+        @foreach (string pick in QuickPicks)
+        {
+            <button type="button" class="chip" @onclick="() => RollQuickPick(pick)">@pick</button>
+        }
+    </div>
+
+    @if (_error is not null)
+    {
+        <p class="error" role="alert">@_error</p>
+    }
+    else if (_lastRoll is not null)
+    {
+        <div class="result" aria-live="polite">
+            <div class="total">@_lastRoll.Result.Total</div>
+            <div class="breakdown">
+                <div>
+                    Dice <strong>@_lastRoll.Result.Base</strong>
+                    @if (_lastRoll.Result.Bonus != 0)
+                    {
+                        <span>, bonus <strong>@FormatBonus(_lastRoll.Result.Bonus)</strong></span>
+                    }
+                </div>
+                <div class="muted">
+                    <code>@_lastRoll.Notation</code> can roll from @_lastRoll.Min to @_lastRoll.Max
+                </div>
+                @if (_lastRoll.Highlight is not null)
+                {
+                    <div class="highlight">@_lastRoll.Highlight</div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+<section class="card">
+    <h2>Seed: replay the same rolls</h2>
+    <p class="hint">
+        By default every roll uses <code>CryptoRandomSource</code>, so it can't be predicted.
+        With a seed the rolls use <code>SeededRandomSource</code> instead: the same seed always gives the same sequence of rolls.
+    </p>
+    <div class="row">
+        <label class="checkbox">
+            <input type="checkbox" @bind="_useSeed" @bind:after="RestartSeed" />
+            Use a seed
+        </label>
+        <label class="visually-hidden" for="seed">Seed</label>
+        <input id="seed" type="number" class="seed-input" @bind="_seed" @bind:after="RestartSeed" disabled="@(!_useSeed)" />
+        <button type="button" @onclick="RestartSeed" disabled="@(!_useSeed)">Restart from the seed</button>
+    </div>
+    @if (_useSeed)
+    {
+        <p class="muted">Next roll is roll #@(_seededRolls + 1) with seed @_seed. Restart to replay the same rolls from #1.</p>
+    }
+</section>
+
+<section class="card">
+    <h2>Dice tray</h2>
+    <p class="hint">
+        A <code>DiceSetTray</code> rolls several items together. Add dice notation (<code>d20</code>, <code>2d6+1</code>)
+        or a fixed bonus (<code>+2</code>, <code>-1</code>).
+    </p>
+
+    <form class="row" @onsubmit="AddTrayItem">
+        <label class="visually-hidden" for="tray-item">Tray item</label>
+        <input id="tray-item" class="notation-input" @bind="_trayInput" @bind:event="oninput"
+               placeholder="d8 or +2" autocomplete="off" spellcheck="false" />
+        <button type="submit">Add to tray</button>
+    </form>
+
+    @if (_trayError is not null)
+    {
+        <p class="error" role="alert">@_trayError</p>
+    }
+
+    @if (_trayItems.Count == 0)
+    {
+        <p class="muted">The tray is empty.</p>
+    }
+    else
+    {
+        <ul class="tray">
+            @for (int i = 0; i < _trayItems.Count; i++)
+            {
+                int index = i;
+                <li>
+                    <code>@_trayItems[index]</code>
+                    @if (_trayResults is not null && index < _trayResults.Count)
+                    {
+                        <span class="tray-result">@_trayResults[index].Total</span>
+                    }
+                    <button type="button" class="link" @onclick="() => RemoveTrayItem(index)" aria-label="Remove @_trayItems[index]">remove</button>
+                </li>
+            }
+        </ul>
+        <div class="row">
+            <button type="button" class="primary" @onclick="RollTray">Roll the tray</button>
+            <button type="button" @onclick="ClearTray">Empty the tray</button>
+            @if (_trayTotal is not null)
+            {
+                <span class="tray-total">Total <strong>@_trayTotal.Value.Total</strong>
+                    <span class="muted">(dice @_trayTotal.Value.Base, bonus @FormatBonus(_trayTotal.Value.Bonus))</span>
+                </span>
+            }
+        </div>
+    }
+</section>
+
+<section class="card">
+    <div class="card-title-row">
+        <h2>History</h2>
+        @if (_history.Count > 0)
+        {
+            <button type="button" class="link" @onclick="ClearHistory">clear</button>
+        }
+    </div>
+    @if (_history.Count == 0)
+    {
+        <p class="muted">Your rolls appear here, newest first.</p>
+    }
+    else
+    {
+        <table class="history">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Rolled</th>
+                    <th class="num">Dice</th>
+                    <th class="num">Bonus</th>
+                    <th class="num">Total</th>
+                    <th>Random source</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (HistoryEntry entry in _history)
+                {
+                    <tr>
+                        <td class="muted">@entry.Number</td>
+                        <td><code>@entry.What</code></td>
+                        <td class="num">@entry.Result.Base</td>
+                        <td class="num">@FormatBonus(entry.Result.Bonus)</td>
+                        <td class="num"><strong>@entry.Result.Total</strong></td>
+                        <td class="muted">@entry.Source</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- The "Try it online" web demo: a Blazor WebAssembly app, so the library runs in the browser as C#.
+       It is published to GitHub Pages by .github/workflows/pages.yml and is never packed or published to NuGet. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!-- GitHub Pages compresses files itself and ignores the .br/.gz copies, so do not create them -->
+    <CompressionEnabled>false</CompressionEnabled>
+    <!-- Keep the real .NET error texts (trimmed browser apps replace them with resource keys), so the
+         "(Parameter 'notation')" suffix can be cut from the library's error messages -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.15" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BB_RPG_DiceSet\BB_RPG_DiceSet.csproj" />
+  </ItemGroup>
+
+</Project>

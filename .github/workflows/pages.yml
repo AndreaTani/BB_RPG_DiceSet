@@ -1,0 +1,92 @@
+# Web demo workflow for BB_RPG_DiceSet: publishes the "Try it online" page to GitHub Pages.
+#
+# What this file does, in plain English:
+# - It runs on every push (any branch) that changes the demo, the library or this file, and when started
+#   by hand (Actions tab > Web demo > Run workflow).
+# - On every branch it builds the site, so a broken demo shows up before the merge.
+#   Only a push to master (or a manual run on master) also deploys it, like release.yml does for NuGet.
+# - It publishes the Blazor WebAssembly app in BB_RPG_DiceSet.Demo: "dotnet publish" compiles the app and
+#   the library to WebAssembly and writes plain static files (HTML, CSS, .wasm, .js) to a folder.
+#   GitHub Pages hosts those files for free at https://andreatani.github.io/BB_RPG_DiceSet/
+#   There is no server: the C# code runs inside the visitor's browser.
+# - It never touches NuGet: the demo project has <IsPackable>false</IsPackable>, and releases stay
+#   in release.yml.
+#
+# One-time setup (done by hand, once): GitHub repo > Settings > Pages > "Build and deployment" >
+# Source: "GitHub Actions".
+#
+# How to read the YAML: indentation matters (spaces only), "-" starts a list item,
+# and "#" starts a comment that GitHub ignores.
+
+name: Web demo
+
+on:
+  push:
+    branches: ['**']   # every branch: deploy on master, build only elsewhere
+    paths:
+      - 'BB_RPG_DiceSet/**'
+      - 'BB_RPG_DiceSet.Demo/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:   # manual run from the Actions tab
+
+# contents: read to download the code; pages: write and id-token: write let the workflow
+# upload the site to GitHub Pages (GitHub checks the identity token, no password is stored).
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; a newer push waits instead of cancelling one that has started.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the repository's code onto the machine.
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Install the .NET SDK version that global.json asks for.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Compile the demo (and the library it references) into static files in the "site" folder.
+      - name: Publish the demo
+        run: dotnet publish BB_RPG_DiceSet.Demo/BB_RPG_DiceSet.Demo.csproj -c Release -o site
+
+      # GitHub Pages serves the site under /BB_RPG_DiceSet/, not at the root "/". The <base href> tag in
+      # index.html tells the app where it lives, so every file it loads is looked up under that folder.
+      # sed replaces the text in the file; grep then fails the step if the replacement didn't happen.
+      - name: Point the site at /${{ github.event.repository.name }}/
+        run: |
+          sed -i 's|<base href="/" />|<base href="/${{ github.event.repository.name }}/" />|' site/wwwroot/index.html
+          grep -q '<base href="/${{ github.event.repository.name }}/" />' site/wwwroot/index.html
+
+      # Hand the site files to GitHub Pages as a build artifact (a zip the deploy job picks up).
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/wwwroot
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+
+    # The "github-pages" environment shows the site's address on the run page and in the repo sidebar.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

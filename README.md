@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/AndreaTani/BB_RPG_DiceSet/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreaTani/BB_RPG_DiceSet/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/BB_RPG_DiceSet.svg)](https://www.nuget.org/packages/BB_RPG_DiceSet)
+[![Try it online](https://img.shields.io/badge/try%20it-online-7a2e2e)](https://andreatani.github.io/BB_RPG_DiceSet/)
 
 ## Table of Contents
 
@@ -29,6 +30,8 @@
 BB_RPG_DiceSet empowers you to integrate comprehensive dice-rolling mechanics into your tabletop RPG (TTRPG) development projects. It offers a user-friendly and versatile C# library for rolling various dice types, applying modifiers, and combining rolls for dynamic gameplay experiences.
 
 By default the dice are rolled with a cryptographically secure random number generator, so rolls are fair and cannot be predicted; you can also plug in a seeded source to replay the same rolls.
+
+**[Try it online](https://andreatani.github.io/BB_RPG_DiceSet/)**: roll dice notation, replay rolls with a seed and build a dice tray in your browser, with nothing to install. The page runs this library compiled to WebAssembly.
 
 ## Features
 
@@ -327,6 +330,8 @@ public DiceResult Modify(IRollable rollable)
 
 Feel free to contribute to the development of BB_RPG_DiceSet.
 If you encounter any issues or have suggestions for improvement, please [open an issue](https://github.com/AndreaTani/BB_RPG_DiceSet/issues) or submit a pull request.
+
+The online demo is the Blazor WebAssembly app in `BB_RPG_DiceSet.Demo`. Run it locally with `dotnet run --project BB_RPG_DiceSet.Demo`; a push to `master` that changes the demo or the library publishes it to GitHub Pages.
 
 ## License
 
