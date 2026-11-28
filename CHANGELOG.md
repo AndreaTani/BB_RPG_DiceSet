@@ -13,6 +13,8 @@
 - **Breaking:** `Min` and `Max` are now properties instead of methods on `IRollable`, `Die`, `Bonus`, `DiceSet` and `DiceSetTray`
 - New read-only properties: `Die.Sides`, `Bonus.Value`, and `DiceSet.Count`, `DiceSet.Sides` and `DiceSet.Bonus`
 - **Breaking:** `ToString()` returns dice notation: `"d20"` for a `Die`, `"+2"`/`"-3"`/`"+0"` for a `Bonus`, and the normalized notation for a `DiceSet` (`"d20"` gives `"1d20"`, `"2d6+0"` gives `"2d6"`)
+- **Breaking:** dice notation parsing is now strict: the whole string must be valid (input like `"3d6x"` or `"hello d20 world"` is rejected), and `"0d6"`, `"d0"` and numbers too large for an `int` throw `ArgumentException` with an explanation
+- Added `DiceSet.Parse` and `DiceSet.TryParse`; uppercase `"D"` and spaces (such as `" 2D6 + 3 "`) are accepted
 
 ## Version 1.2.2
 - Fixed `DiceSetTray`: items are now stored in the tray itself, so `Count`, `foreach`, indexers and LINQ see them, and items added through a `List<IRollable>` reference are rolled too
