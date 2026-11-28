@@ -15,6 +15,10 @@
 - **Breaking:** `ToString()` returns dice notation: `"d20"` for a `Die`, `"+2"`/`"-3"`/`"+0"` for a `Bonus`, and the normalized notation for a `DiceSet` (`"d20"` gives `"1d20"`, `"2d6+0"` gives `"2d6"`)
 - **Breaking:** dice notation parsing is now strict: the whole string must be valid (input like `"3d6x"` or `"hello d20 world"` is rejected), and `"0d6"`, `"d0"` and numbers too large for an `int` throw `ArgumentException` with an explanation
 - Added `DiceSet.Parse` and `DiceSet.TryParse`; uppercase `"D"` and spaces (such as `" 2D6 + 3 "`) are accepted
+- **Breaking:** `DiceSetTray` no longer inherits `List<IRollable>`; it is a sealed class implementing `IRollable` and `IReadOnlyList<IRollable>`. `Add`, `AddRange`, `Remove`, `Clear`, `Count` and the indexer remain; the other `List` methods are gone
+- **Breaking:** the `DiceSetTray(IRollable)` and `DiceSetTray(List<IRollable>)` constructors are replaced by `DiceSetTray(IEnumerable<IRollable>)` and collection initializers (`new DiceSetTray { new D6(), new Bonus(2) }`); `AddRange` takes an `IEnumerable<IRollable>`
+- **Breaking:** `DiceSetTray.RollTray()` returns `IReadOnlyList<DiceResult>`
+- Trays can be nested (a tray cannot contain itself, directly or through another tray), and have a `Label` (default `"Tray"`) and a `ToString()` such as `"[d6, 3d10-4, +15]"`
 
 ## Version 1.2.2
 - Fixed `DiceSetTray`: items are now stored in the tray itself, so `Count`, `foreach`, indexers and LINQ see them, and items added through a `List<IRollable>` reference are rolled too

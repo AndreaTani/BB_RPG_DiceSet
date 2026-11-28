@@ -38,7 +38,20 @@ public class DiceSetTrayTest
     }
 
     [Fact]
-    public void GivenEmptyTray_WhenItemsAdded_ThenCountAndEnumerationSeeThem()
+    public void GivenEmptyTray_ThenItHasNoItemsAndRollsZero()
+    {
+        var tray = new DiceSetTray();
+
+        Assert.Empty(tray);
+        Assert.Equal(0, tray.Min);
+        Assert.Equal(0, tray.Max);
+        Assert.Equal(new DiceResult(0, 0), tray.RollSeparate());
+        Assert.Empty(tray.RollTray());
+        Assert.Equal("[]", tray.ToString());
+    }
+
+    [Fact]
+    public void GivenEmptyTray_WhenItemsAdded_ThenCountIndexerAndEnumerationSeeThem()
     {
         var die = new Die(6);
         var bonus = new Bonus(2);
@@ -48,27 +61,55 @@ public class DiceSetTrayTest
         tray.Add(bonus);
 
         Assert.Equal(2, tray.Count);
+        Assert.Same(die, tray[0]);
+        Assert.Same(bonus, tray[1]);
         Assert.Equal(new IRollable[] { die, bonus }, tray);
-        Assert.Equal(2, tray.ToList().Count);
+
+        var seen = new List<IRollable>();
+        foreach (IRollable item in tray)
+        {
+            seen.Add(item);
+        }
+
+        Assert.Equal(new IRollable[] { die, bonus }, seen);
     }
 
     [Fact]
-    public void GivenTrayFromSingleItem_ThenCountIsOne()
+    public void GivenTray_WhenIndexOutOfRange_ThenThrows()
     {
-        var die = new Die(6);
+        var tray = new DiceSetTray { new D6() };
 
-        var tray = new DiceSetTray(die);
+        Assert.Throws<ArgumentOutOfRangeException>(() => tray[1]);
+    }
 
-        Assert.Single(tray);
-        Assert.Same(die, tray[0]);
+    [Fact]
+    public void GivenTray_WhenQueriedWithLinq_ThenItWorksOverTheItems()
+    {
+        var tray = new DiceSetTray { new D6(), new DiceSet("2d8"), new D20(), new Bonus(3) };
+
+        Assert.Equal(6 + 16 + 20 + 3, tray.Select(item => item.Max).Sum());
+        Assert.Equal(2, tray.OfType<Die>().Count());
+        Assert.Equal(20, tray.Select(item => item.Max).Max());
+        Assert.Single(tray.OfType<Bonus>());
+    }
+
+    [Fact]
+    public void GivenCollectionInitializer_ThenTrayHoldsTheItemsInOrder()
+    {
+        var tray = new DiceSetTray { new D4(), new DiceSet("2d6"), new Bonus(3) };
+
+        Assert.Equal(3, tray.Count);
+        Assert.Equal(1 + 2 + 3, tray.Min);
+        Assert.Equal(4 + 12 + 3, tray.Max);
+        Assert.Equal("[d4, 2d6, +3]", tray.ToString());
     }
 
     [Fact]
     public void GivenTray_WhenAddRangeCalled_ThenAllItemsAreInTheTray()
     {
-        var tray = new DiceSetTray(new Die(4));
+        var tray = new DiceSetTray { new Die(4) };
 
-        tray.AddRange(new List<IRollable> { new DiceSet("2d6"), new Bonus(3) });
+        tray.AddRange([new DiceSet("2d6"), new Bonus(3)]);
 
         Assert.Equal(3, tray.Count);
         Assert.Equal(1 + 2 + 3, tray.Min);
@@ -76,19 +117,27 @@ public class DiceSetTrayTest
     }
 
     [Fact]
-    public void GivenTrayUsedAsList_WhenItemAddedThroughBaseReference_ThenTrayRollsIt()
+    public void GivenTray_WhenItemRemoved_ThenItIsNoLongerRolled()
     {
-        var tray = new DiceSetTray();
-        List<IRollable> asList = tray;
+        var bonus = new Bonus(5);
+        var tray = new DiceSetTray { new Bonus(1), bonus };
 
-        // List<T>.Add, not the DiceSetTray.Add that hides it
-        asList.Add(new Bonus(5));
+        Assert.True(tray.Remove(bonus));
+        Assert.False(tray.Remove(bonus));
 
         Assert.Single(tray);
-        Assert.Equal(5, tray.Roll());
-        Assert.Single(tray.RollTray());
-        Assert.Equal(5, tray.Min);
-        Assert.Equal(5, tray.Max);
+        Assert.Equal(1, tray.Roll());
+    }
+
+    [Fact]
+    public void GivenTray_WhenCleared_ThenItIsEmpty()
+    {
+        var tray = new DiceSetTray { new D6(), new Bonus(2) };
+
+        tray.Clear();
+
+        Assert.Empty(tray);
+        Assert.Equal(0, tray.Roll());
     }
 
     [Fact]
@@ -106,8 +155,87 @@ public class DiceSetTrayTest
     }
 
     [Fact]
+    public void GivenNullItemOrNullCollection_ThenThrowsArgumentNullException()
+    {
+        var tray = new DiceSetTray();
+
+        Assert.Throws<ArgumentNullException>(() => tray.Add(null!));
+        Assert.Throws<ArgumentNullException>(() => tray.AddRange(null!));
+        Assert.Throws<ArgumentNullException>(() => tray.AddRange([new D6(), null!]));
+        Assert.Throws<ArgumentNullException>(() => _ = new DiceSetTray(null!));
+    }
+
+    [Fact]
+    public void GivenTray_WhenAddedToItself_ThenThrowsArgumentException()
+    {
+        var tray = new DiceSetTray { new D6() };
+
+        var exception = Assert.Throws<ArgumentException>(() => tray.Add(tray));
+
+        Assert.Equal("item", exception.ParamName);
+        Assert.Single(tray);
+    }
+
+    [Fact]
+    public void GivenNestedTrays_WhenOuterAddedToInner_ThenThrowsArgumentException()
+    {
+        var inner = new DiceSetTray { new D6() };
+        var middle = new DiceSetTray { inner };
+        var outer = new DiceSetTray { middle };
+
+        Assert.Throws<ArgumentException>(() => inner.Add(outer));
+        Assert.Throws<ArgumentException>(() => inner.AddRange([new Bonus(1), middle]));
+        Assert.Throws<ArgumentException>(() => middle.Add(outer));
+
+        // The same tray twice side by side is not a cycle
+        outer.Add(inner);
+        Assert.Equal(2, outer.Count);
+    }
+
+    [Fact]
+    public void GivenNestedTrayWithFedRandom_WhenRolled_ThenResultsAreExact()
+    {
+        var inner = new DiceSetTray { new D6(new SequenceRandom(4)), new Bonus(2) };
+        var outer = new DiceSetTray { new D20(new SequenceRandom(17)), inner, new Bonus(-1) };
+
+        Assert.Equal(1 + 1 + 2 - 1, outer.Min);
+        Assert.Equal(20 + 6 + 2 - 1, outer.Max);
+
+        IReadOnlyList<DiceResult> results = outer.RollTray();
+        Assert.Equal([new DiceResult(17, 0), new DiceResult(4, 2), new DiceResult(0, -1)], results);
+
+        Assert.Equal(new DiceResult(17 + 4, 2 - 1), outer.RollSeparate());
+        Assert.Equal(17 + 4 + 2 - 1, outer.Roll());
+        Assert.Equal("[d20, [d6, +2], -1]", outer.ToString());
+    }
+
+    [Fact]
+    public void GivenTrayWithFedRandom_WhenRolled_ThenResultsAreTheSumOfTheItems()
+    {
+        var tray = new DiceSetTray
+        {
+            new D6(new SequenceRandom(5)),
+            new DiceSet("3d10-4", new SequenceRandom(10, 2, 7)),
+            new Bonus(15),
+        };
+
+        IReadOnlyList<DiceResult> results = tray.RollTray();
+        Assert.Equal(3, results.Count);
+        Assert.Equal(new DiceResult(5, 0), results[0]);
+        Assert.Equal(new DiceResult(19, -4), results[1]);
+        Assert.Equal(new DiceResult(0, 15), results[2]);
+
+        DiceResult separate = tray.RollSeparate();
+        Assert.Equal(5 + 19, separate.Base);
+        Assert.Equal(-4 + 15, separate.Bonus);
+        Assert.Equal(5 + 19 - 4 + 15, tray.Roll());
+        Assert.Equal("[d6, 3d10-4, +15]", tray.ToString());
+    }
+
+    [Fact]
     public void GivenTrayWithDiceAndBonuses_WhenRolled_ThenResultsMatchTheItems()
     {
+        // Regression test from 1.2.2: every item added to the tray is rolled
         var tray = new DiceSetTray();
         tray.Add(new Die(6));
         tray.Add(new DiceSet("3d10-4"));
@@ -126,23 +254,24 @@ public class DiceSetTrayTest
     }
 
     [Fact]
-    public void GivenTrayWithFedRandom_WhenRolled_ThenResultsAreTheSumOfTheItems()
+    public void GivenTrayAsRollable_WhenUsedWithAdvantage_ThenReturnsTheHigherTotal()
+    {
+        var tray = new DiceSetTray { new D20(new SequenceRandom(8, 15)), new Bonus(2) };
+        IRollable rollable = tray;
+
+        int result = new ExampleAdvantageModifier().Modify(rollable);
+
+        Assert.Equal(15 + 2, result);
+    }
+
+    [Fact]
+    public void GivenTray_ThenLabelDefaultsToTrayAndCanBeSet()
     {
         var tray = new DiceSetTray();
-        tray.Add(new D6(new SequenceRandom(5)));
-        tray.Add(new DiceSet("3d10-4", new SequenceRandom(10, 2, 7)));
-        tray.Add(new Bonus(15));
 
-        List<DiceResult> results = tray.RollTray();
-        Assert.Equal(3, results.Count);
-        Assert.Equal(5, results[0].Base);
-        Assert.Equal(19, results[1].Base);
-        Assert.Equal(-4, results[1].Bonus);
-        Assert.Equal(15, results[2].Bonus);
+        Assert.Equal("Tray", tray.Label);
 
-        DiceResult separate = tray.RollSeparate();
-        Assert.Equal(5 + 19, separate.Base);
-        Assert.Equal(-4 + 15, separate.Bonus);
-        Assert.Equal(5 + 19 - 4 + 15, tray.Roll());
+        tray.Label = "Fireball damage";
+        Assert.Equal("Fireball damage", tray.Label);
     }
 }
