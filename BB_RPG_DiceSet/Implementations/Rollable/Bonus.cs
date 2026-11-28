@@ -1,56 +1,55 @@
-﻿namespace BB_RPG_DiceSet;
+﻿using System.Globalization;
+
+namespace BB_RPG_DiceSet;
 
 /// <summary>
 /// A flat bonus (positive or zero) or penalty (negative) that always rolls the same value. Implements the <see cref="IRollable"/> interface
 /// </summary>
 public class Bonus : IRollable
 {
-    private readonly int _bonusValue;
-    private string _label;
-
     /// <summary>
     /// Create a bonus with a positive or Zero value and a penalty with negative value
     /// </summary>
     /// <param name="bonusValue">The value returned by every roll; negative for a penalty</param>
     public Bonus(int bonusValue)
     {
-        _bonusValue = bonusValue;
-        _label = string.Empty;
+        Value = bonusValue;
+        Label = string.Empty;
     }
+
+    /// <summary>
+    /// The value returned by every roll; negative for a penalty
+    /// </summary>
+    public int Value { get; }
+
+    /// <inheritdoc/>
+    /// <remarks>Defaults to an empty string</remarks>
+    public string Label { get; set; }
+
+    /// <inheritdoc/>
+    public int Min => Value;
+
+    /// <inheritdoc/>
+    public int Max => Value;
 
     /// <inheritdoc/>
     public int Roll()
     {
-        return _bonusValue;
+        return Value;
     }
 
     /// <inheritdoc/>
     public DiceResult RollSeparate()
     {
-        return new DiceResult { Base = 0, Bonus = Roll() };
+        return new DiceResult(0, Roll());
     }
 
-    /// <inheritdoc/>
-    public string GetLabel()
+    /// <summary>
+    /// Returns the bonus with its sign, such as "+2", "-3" or "+0"
+    /// </summary>
+    /// <returns>A <see cref="string"/> such as "+2"</returns>
+    public override string ToString()
     {
-        return _label;
-    }
-
-    /// <inheritdoc/>
-    public void SetLabel(string label)
-    {
-        _label = label;
-    }
-
-    /// <inheritdoc/>
-    public int Max()
-    {
-        return _bonusValue;
-    }
-
-    /// <inheritdoc/>
-    public int Min()
-    {
-        return _bonusValue;
+        return Value.ToString("+0;-0;+0", CultureInfo.InvariantCulture);
     }
 }

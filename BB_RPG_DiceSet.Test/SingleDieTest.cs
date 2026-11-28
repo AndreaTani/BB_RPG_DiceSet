@@ -54,7 +54,40 @@ public class SingleDieTest
 
         foreach (Die die in dice)
         {
-            Assert.Equal(die.Max(), die.Roll());
+            Assert.Equal(die.Max, die.Roll());
         }
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(6)]
+    [InlineData(20)]
+    public void GivenDie_ThenSidesMinAndMaxMatchTheSides(int sides)
+    {
+        var die = new Die(sides);
+
+        Assert.Equal(sides, die.Sides);
+        Assert.Equal(1, die.Min);
+        Assert.Equal(sides, die.Max);
+    }
+
+    [Fact]
+    public void GivenDie_ThenLabelDefaultsToTheSidesAndCanBeSet()
+    {
+        var die = new D20();
+
+        Assert.Equal("D20", die.Label);
+
+        die.Label = "Attack";
+        Assert.Equal("Attack", die.Label);
+    }
+
+    [Theory]
+    [InlineData(4, "d4")]
+    [InlineData(20, "d20")]
+    [InlineData(100, "d100")]
+    public void GivenDie_WhenToString_ThenReturnsDiceNotation(int sides, string expected)
+    {
+        Assert.Equal(expected, new Die(sides).ToString());
     }
 }

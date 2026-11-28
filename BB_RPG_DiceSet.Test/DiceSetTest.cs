@@ -83,4 +83,43 @@ public class DiceSetTest
         Assert.Equal(11, diceSet.Roll());
         Assert.Equal(2, diceSet.Roll());
     }
+
+    [Theory]
+    [InlineData("2d4+2", 2, 4, 2, 4, 10)]
+    [InlineData("d20", 1, 20, 0, 1, 20)]
+    [InlineData("3d10-4", 3, 10, -4, -1, 26)]
+    [InlineData("8d6", 8, 6, 0, 8, 48)]
+    public void GivenDiceSet_ThenCountSidesBonusMinAndMaxMatchTheNotation(string notation, int count, int sides, int bonus, int min, int max)
+    {
+        var diceSet = new DiceSet(notation);
+
+        Assert.Equal(count, diceSet.Count);
+        Assert.Equal(sides, diceSet.Sides);
+        Assert.Equal(bonus, diceSet.Bonus);
+        Assert.Equal(min, diceSet.Min);
+        Assert.Equal(max, diceSet.Max);
+    }
+
+    [Theory]
+    [InlineData("2d4+2", "2d4+2")]
+    [InlineData("8d6", "8d6")]
+    [InlineData("d20", "1d20")]
+    [InlineData("1d20-1", "1d20-1")]
+    [InlineData("2d6+0", "2d6")]
+    [InlineData("3d10-4", "3d10-4")]
+    public void GivenDiceSet_WhenToString_ThenReturnsNormalizedNotation(string notation, string expected)
+    {
+        Assert.Equal(expected, new DiceSet(notation).ToString());
+    }
+
+    [Fact]
+    public void GivenDiceSet_ThenLabelDefaultsToTheDescriptionAndCanBeSet()
+    {
+        var diceSet = new DiceSet("d20");
+
+        Assert.Equal("d20", diceSet.Label);
+
+        diceSet.Label = "Fireball";
+        Assert.Equal("Fireball", diceSet.Label);
+    }
 }

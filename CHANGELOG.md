@@ -8,6 +8,11 @@
 - Added a GitHub Actions CI workflow that builds and tests every push and pull request
 - Code brought to standard .NET naming and style conventions, enforced at build time
 - Added IRandomSource with CryptoRandomSource (default) and SeededRandomSource; Die, standard dice and DiceSet accept an optional random source
+- **Breaking:** `DiceResult` is now a `readonly record struct`: `Base`, `Bonus` and `Total` are read-only, results with the same parts are equal, and you create one with `new DiceResult(base, bonus)`
+- **Breaking:** the `Label` property replaces `GetLabel()` and `SetLabel()` on `IRollable`, `Die`, `Bonus` and `DiceSet`
+- **Breaking:** `Min` and `Max` are now properties instead of methods on `IRollable`, `Die`, `Bonus`, `DiceSet` and `DiceSetTray`
+- New read-only properties: `Die.Sides`, `Bonus.Value`, and `DiceSet.Count`, `DiceSet.Sides` and `DiceSet.Bonus`
+- **Breaking:** `ToString()` returns dice notation: `"d20"` for a `Die`, `"+2"`/`"-3"`/`"+0"` for a `Bonus`, and the normalized notation for a `DiceSet` (`"d20"` gives `"1d20"`, `"2d6+0"` gives `"2d6"`)
 
 ## Version 1.2.2
 - Fixed `DiceSetTray`: items are now stored in the tray itself, so `Count`, `foreach`, indexers and LINQ see them, and items added through a `List<IRollable>` reference are rolled too

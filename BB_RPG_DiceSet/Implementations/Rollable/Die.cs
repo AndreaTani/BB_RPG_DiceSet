@@ -1,13 +1,13 @@
-﻿namespace BB_RPG_DiceSet;
+﻿using System.Globalization;
+
+namespace BB_RPG_DiceSet;
 
 /// <summary>
 /// Models a generic game die, like a standard 6 sided die or a polyhedric die. Implements the <see cref="IRollable"/> interface
 /// </summary>
 public class Die : IRollable
 {
-    private readonly int _sides;
     private readonly IRandomSource _random;
-    private string _label;
 
     /// <summary>
     /// Create a game die with a positive <see cref="int"/> number of sides
@@ -18,44 +18,44 @@ public class Die : IRollable
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(sides, 1);
 
-        _sides = sides;
+        Sides = sides;
+        Label = string.Create(CultureInfo.InvariantCulture, $"D{sides}");
         _random = random ?? CryptoRandomSource.Instance;
-        _label = $"D{sides}";
     }
+
+    /// <summary>
+    /// The number of sides of the die
+    /// </summary>
+    public int Sides { get; }
+
+    /// <inheritdoc/>
+    /// <remarks>Defaults to "D" followed by the number of sides, such as "D20"</remarks>
+    public string Label { get; set; }
+
+    /// <inheritdoc/>
+    public int Min => 1;
+
+    /// <inheritdoc/>
+    public int Max => Sides;
 
     /// <inheritdoc/>
     public int Roll()
     {
-        return _random.Next(1, _sides + 1);
+        return _random.Next(1, Sides + 1);
     }
 
     /// <inheritdoc/>
     public DiceResult RollSeparate()
     {
-        return new DiceResult { Base = Roll(), Bonus = 0 };
+        return new DiceResult(Roll(), 0);
     }
 
-    /// <inheritdoc/>
-    public string GetLabel()
+    /// <summary>
+    /// Returns the die in dice notation, such as "d20"
+    /// </summary>
+    /// <returns>A <see cref="string"/> such as "d20"</returns>
+    public override string ToString()
     {
-        return _label;
-    }
-
-    /// <inheritdoc/>
-    public void SetLabel(string label)
-    {
-        _label = label;
-    }
-
-    /// <inheritdoc/>
-    public int Max()
-    {
-        return _sides;
-    }
-
-    /// <inheritdoc/>
-    public int Min()
-    {
-        return 1;
+        return string.Create(CultureInfo.InvariantCulture, $"d{Sides}");
     }
 }

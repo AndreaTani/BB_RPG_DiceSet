@@ -1,43 +1,35 @@
 ﻿namespace BB_RPG_DiceSet;
 
 /// <summary>
-/// Define a dice-like Object that can be Rolled
+/// Define a dice-like object that can be rolled
 /// </summary>
 public interface IRollable
 {
     /// <summary>
-    /// Roll the dice-like object, every time is called on the same object gives a different result
+    /// The label of the dice-like object. Can be used to identify the kind of dice-like object used,
+    /// for what purpose or the damage type for certain RPG systems
     /// </summary>
-    /// <returns>An <see cref="int"/> containing the total result of the roll</returns>
-    int Roll();
+    string Label { get; set; }
+
+    /// <summary>
+    /// The minimum number a roll of the dice-like object can return
+    /// </summary>
+    int Min { get; }
+
+    /// <summary>
+    /// The maximum number a roll of the dice-like object can return
+    /// </summary>
+    int Max { get; }
 
     /// <summary>
     /// Roll the dice-like object
     /// </summary>
-    /// <returns>A <see cref="DiceResult"/> struct containing the base result and the bonus/penalty result</returns>
+    /// <returns>A <see cref="DiceResult"/> containing the base result and the bonus/penalty result</returns>
     DiceResult RollSeparate();
 
     /// <summary>
-    /// Gets the label of the dice-like object
+    /// Roll the dice-like object; every call on the same object can give a different result
     /// </summary>
-    /// <returns>A <see cref="string"/> containing the label of the dice-like object. Can be used to identify the kind of dice-like object used, for what purpose or the damage type for certain RPG systems</returns>
-    string GetLabel();
-
-    /// <summary>
-    /// Sets the label of the dice-like object
-    /// </summary>
-    /// <param name="label">The new label to be set for the dice-like object</param>
-    void SetLabel(string label);
-
-    /// <summary>
-    /// Gets the maximum number a dice-like object can return
-    /// </summary>
-    /// <returns><see cref="int"/></returns>
-    int Max();
-
-    /// <summary>
-    /// Gets the minimum number a dice-like object can return
-    /// </summary>
-    /// <returns><see cref="int"/></returns>
-    int Min();
+    /// <returns>An <see cref="int"/> containing the total result of the roll</returns>
+    int Roll();
 }

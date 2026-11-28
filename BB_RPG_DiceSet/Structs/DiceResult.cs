@@ -1,28 +1,15 @@
-﻿using System.Diagnostics.CodeAnalysis;
-
-namespace BB_RPG_DiceSet;
+﻿namespace BB_RPG_DiceSet;
 
 /// <summary>
-/// Struct <c>DiceResult</c> models the result from a dice set
-/// <para>Base</para> models the dice roll part from the dice set description
-/// <para>Bonus</para> models the bonus/penalty part from the dice set description
+/// The result of a roll, split into the dice part and the bonus/penalty part.
+/// Two results are equal when both parts are equal
 /// </summary>
-public struct DiceResult
+/// <param name="Base">The dice roll part of the result</param>
+/// <param name="Bonus">The bonus/penalty part of the result</param>
+public readonly record struct DiceResult(int Base, int Bonus)
 {
     /// <summary>
-    /// The dice roll part of the result
+    /// The sum of the dice roll part and the bonus/penalty part
     /// </summary>
-    [SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Public API kept until the 2.0 API changes (steps 4-8)")]
-    public int Base;
-
-    /// <summary>
-    /// The bonus/penalty part of the result
-    /// </summary>
-    [SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Public API kept until the 2.0 API changes (steps 4-8)")]
-    public int Bonus;
-
-    /// <summary>
-    /// Returns the sum of the dice roll part and the bonus/penalty part from the dice set
-    /// </summary>
-    public readonly int Total => Base + Bonus;
+    public int Total => Base + Bonus;
 }

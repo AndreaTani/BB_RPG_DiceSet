@@ -29,8 +29,8 @@ public class DiceSetTrayTest
         tray.Add(new Bonus(bonus));
 
         // When
-        int min = tray.Min();
-        int max = tray.Max();
+        int min = tray.Min;
+        int max = tray.Max;
 
         // Then
         Assert.Equal(expectedMin, min);
@@ -71,8 +71,8 @@ public class DiceSetTrayTest
         tray.AddRange(new List<IRollable> { new DiceSet("2d6"), new Bonus(3) });
 
         Assert.Equal(3, tray.Count);
-        Assert.Equal(1 + 2 + 3, tray.Min());
-        Assert.Equal(4 + 12 + 3, tray.Max());
+        Assert.Equal(1 + 2 + 3, tray.Min);
+        Assert.Equal(4 + 12 + 3, tray.Max);
     }
 
     [Fact]
@@ -87,8 +87,8 @@ public class DiceSetTrayTest
         Assert.Single(tray);
         Assert.Equal(5, tray.Roll());
         Assert.Single(tray.RollTray());
-        Assert.Equal(5, tray.Min());
-        Assert.Equal(5, tray.Max());
+        Assert.Equal(5, tray.Min);
+        Assert.Equal(5, tray.Max);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class DiceSetTrayTest
 
         for (int i = 0; i < 1_000; i++)
         {
-            Assert.InRange(tray.Roll(), tray.Min(), tray.Max());
+            Assert.InRange(tray.Roll(), tray.Min, tray.Max);
 
             DiceResult separate = tray.RollSeparate();
             Assert.InRange(separate.Base, 1 + 3, 6 + 30);

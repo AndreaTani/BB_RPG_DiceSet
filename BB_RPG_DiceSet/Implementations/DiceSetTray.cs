@@ -74,7 +74,7 @@ public class DiceSetTray : List<IRollable>
             bonusRoll += item.Bonus;
         }
 
-        return new DiceResult() { Base = diceRoll, Bonus = bonusRoll };
+        return new DiceResult(diceRoll, bonusRoll);
     }
 
     /// <summary>
@@ -95,20 +95,12 @@ public class DiceSetTray : List<IRollable>
     }
 
     /// <summary>
-    /// Gets the minimum number the tray can return (the sum of every item's minimum)
+    /// The minimum number the tray can return (the sum of every item's minimum)
     /// </summary>
-    /// <returns><see cref="int"/></returns>
-    public int Min()
-    {
-        return this.Sum(t => t.Min());
-    }
+    public int Min => this.Sum(t => t.Min);
 
     /// <summary>
-    /// Gets the maximum number the tray can return (the sum of every item's maximum)
+    /// The maximum number the tray can return (the sum of every item's maximum)
     /// </summary>
-    /// <returns><see cref="int"/></returns>
-    public int Max()
-    {
-        return this.Sum(t => t.Max());
-    }
+    public int Max => this.Sum(t => t.Max);
 }
