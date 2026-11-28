@@ -64,7 +64,7 @@ Or directly from Visual Studio:
 
 ## Versions
 
-Here are listed the latest versions with their most prominent changes; see the [Changelog](CHANGELOG.md) for the full history.
+Here are listed the latest versions with their most prominent changes; see the [Changelog](https://github.com/AndreaTani/BB_RPG_DiceSet/blob/master/CHANGELOG.md) for the full history.
 
 - **Version 2.0.0:** redesigned API for .NET 10 (see [Migrating from 1.x to 2.0](#migrating-from-1x-to-20)) and seedable random sources for repeatable rolls
 - **Version 1.2.2:** DiceSetTray works as a normal list (Count, foreach, LINQ); the last version for .NET 6, 8 and 9
@@ -330,4 +330,4 @@ If you encounter any issues or have suggestions for improvement, please [open an
 
 ## License
 
-BB_RPG_DiceSet is licensed under the [MIT License](LICENSE.txt).
+BB_RPG_DiceSet is licensed under the [MIT License](https://github.com/AndreaTani/BB_RPG_DiceSet/blob/master/LICENSE.txt).
