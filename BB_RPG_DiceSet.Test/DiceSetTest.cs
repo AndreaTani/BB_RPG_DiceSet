@@ -7,6 +7,11 @@ namespace BB_RPG_DiceSet.Test
         [Theory]
         [InlineData("abrasferw")]
         [InlineData("10+5")]
+        [InlineData("d")]
+        [InlineData("d+")]
+        [InlineData("d-")]
+        [InlineData("d+-")]
+        [InlineData("d-+")]
         public void GivenDiceSet_WhenDefinitionNotMatch_ThenThrowArgumentExceptionInConstructor(string definition)
         {
             Action a = () => new DiceSet(definition);

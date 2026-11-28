@@ -6,7 +6,7 @@
     public interface IRollable
     {
         /// <summary>
-        /// Roll the dice-like object
+        /// Roll the dice-like object, every time is called on the same object gives a different result
         /// </summary>
         /// <returns>An <see cref="int"/> containing the total result of the roll</returns>
         public int Roll();

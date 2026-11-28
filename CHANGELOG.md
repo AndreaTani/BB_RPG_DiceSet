@@ -1,5 +1,8 @@
 ﻿# Version history
 
+## Version 1.2.1
+- Minor bug fixes
+
 ## Version 1.2.0
 - Added a modifier example implementing IModifier to illustrate a possible use of the interface
 - Fixed documentation issues

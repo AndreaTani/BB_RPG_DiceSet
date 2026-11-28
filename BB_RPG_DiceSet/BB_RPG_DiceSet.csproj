@@ -16,9 +16,9 @@
     <Company>$(Authors), BlackBullSoftware</Company>
     <PackageIcon>rpg.jpg</PackageIcon>
     <Description>A simple C# library for simulating dice rolls</Description>
-    <AssemblyVersion>1.2.0</AssemblyVersion>
-    <FileVersion>1.2.0</FileVersion>
-    <Version>1.2.0</Version>
+    <AssemblyVersion>1.2.1</AssemblyVersion>
+    <FileVersion>1.2.1</FileVersion>
+    <Version>1.2.1</Version>
   </PropertyGroup>
 
   <ItemGroup>

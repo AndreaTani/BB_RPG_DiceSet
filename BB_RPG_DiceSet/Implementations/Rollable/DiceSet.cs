@@ -7,11 +7,10 @@ namespace BB_RPG_DiceSet
     /// </summary>
     public class DiceSet : IRollable
     {
-        private const string REG_EX_PATTERN = @"(\d*)(d\d*)(\+?\-?\d*)?";
+        private const string REG_EX_PATTERN = @"(\d*)(d\d+)(\+?\-?\d*)";
         private readonly Regex _regex = new(REG_EX_PATTERN);
         private readonly Match _match;
         private readonly string _description;
-        private DiceResult _diceResult = new() { Base = 0, Bonus = 0 };
         private string _label;
 
         private readonly string _numberOfDiceDefinition;
@@ -60,17 +59,18 @@ namespace BB_RPG_DiceSet
 
         public DiceResult RollSeparate()
         {
-
             Die die = new(_numberOfSides);
+
+            DiceResult diceResult = new() { Base = 0, Bonus = 0 };
 
             for (int i = 0; i < _numberOfDice; i++)
             {
-                _diceResult.Base += die.Roll();
+                diceResult.Base += die.Roll();
             }
 
-            _diceResult.Bonus = _bonus;
+            diceResult.Bonus = _bonus;
 
-            return _diceResult;
+            return diceResult;
         }
 
         public string GetLabel()
