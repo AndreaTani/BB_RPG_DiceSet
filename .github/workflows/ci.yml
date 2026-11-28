@@ -1,0 +1,63 @@
+# Continuous integration (CI) for BB_RPG_DiceSet.
+#
+# What this file does, in plain English:
+# - GitHub runs it automatically every time someone pushes commits to any branch,
+#   and every time a pull request is opened or updated.
+# - It starts a fresh Linux machine, downloads the code, installs the .NET SDK
+#   version named in global.json, builds the solution and runs the tests.
+# - If the build or any test fails, the run is marked with a red cross on GitHub
+#   (on the commit and on the pull request); if everything passes, it gets a green tick.
+# - The unit tests and the statistical (chi-square) tests run as two separate steps,
+#   so you can see at a glance which kind failed. A statistical test can fail by
+#   pure chance about 1 run in 1,000 per die: if it happens once, just re-run the job.
+#
+# How to read the YAML: indentation matters (spaces only), "-" starts a list item,
+# and "#" starts a comment that GitHub ignores.
+
+name: CI
+
+on:
+  push:
+    branches: ['**']   # every branch
+  pull_request:        # every pull request
+
+# The workflow only needs to read the repository, not change it.
+permissions:
+  contents: read
+
+# If you push again while a run for the same branch is still going,
+# the old run is cancelled and only the newest one keeps running.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the repository's code onto the machine.
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Install the .NET SDK version that global.json asks for.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Download the NuGet packages the projects depend on.
+      - name: Restore packages
+        run: dotnet restore
+
+      # Compile the library and the tests in Release mode.
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      # Run the fast unit tests (everything except the statistical ones).
+      - name: Unit tests
+        run: dotnet test --no-build -c Release --filter-not-trait "Category=Statistical"
+
+      # Run the chi-square tests that check the dice rolls are evenly spread.
+      - name: Statistical tests
+        run: dotnet test --no-build -c Release --filter-trait "Category=Statistical"
