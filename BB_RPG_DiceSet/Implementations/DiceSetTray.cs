@@ -2,14 +2,11 @@
 {
     public class DiceSetTray : List<IRollable>
     {
-        private List<IRollable> _tray;
-
         /// <summary>
         /// Create an empty <c>DiceSetTray</c>
         /// </summary>
         public DiceSetTray()
         {
-            _tray = new List<IRollable>();
         }
 
         /// <summary>
@@ -18,19 +15,15 @@
         /// <param name="item">A single <c>IRollable</c> item</param>
         public DiceSetTray(IRollable item)
         {
-            _tray = new List<IRollable>
-            {
-                item
-            };
+            base.Add(item);
         }
 
         /// <summary>
         /// Create a <c>DiceSetTray</c> from a list of <c>IRollable</c> items
         /// </summary>
-        /// <param name="list">A List of IRollable items</param>
-        public DiceSetTray(List<IRollable> list)
+        /// <param name="list">A List of IRollable items. The items are copied, so later changes to <paramref name="list"/> do not affect the tray</param>
+        public DiceSetTray(List<IRollable> list) : base(list)
         {
-            _tray = list;
         }
 
         /// <summary>
@@ -39,16 +32,16 @@
         /// <param name="rollable">A single IRollable item</param>
         public new void Add(IRollable rollable)
         {
-            _tray.Add(rollable);
+            base.Add(rollable);
         }
 
         /// <summary>
         /// Add a list of <c>IRollable</c> items to the <c>DiceSetTray</c>
         /// </summary>
-        /// <param name="rollable">A list of IRollable item</param>
+        /// <param name="list">A list of IRollable items</param>
         public void AddRange(List<IRollable> list)
         {
-            _tray.AddRange(list);
+            base.AddRange(list);
         }
 
         /// <summary>
@@ -90,7 +83,7 @@
         {
             var result = new List<DiceResult>();
 
-            foreach (var item in _tray)
+            foreach (var item in this)
             {
                 var resultItem = item.RollSeparate();
                 result.Add(resultItem);
@@ -105,7 +98,7 @@
         /// <returns><see cref="int"/></returns>
         public int Min()
         {
-            return _tray.Sum(t => t.Min());
+            return this.Sum(t => t.Min());
         }
 
         /// <summary>
@@ -114,7 +107,7 @@
         /// <returns><see cref="int"/></returns>
         public int Max()
         {
-            return _tray.Sum(t => t.Max());
+            return this.Sum(t => t.Max());
         }
     }
 }

@@ -1,7 +1,14 @@
 ﻿# Version history
 
+## Version 1.2.2
+- Fixed `DiceSetTray`: items are now stored in the tray itself, so `Count`, `foreach`, indexers and LINQ see them, and items added through a `List<IRollable>` reference are rolled too
+- `DiceSetTray(List<IRollable>)` now copies the list, so later changes to the caller's list no longer change the tray
+- Added tests for `DiceSetTray` and a regression test for repeated `DiceSet` rolls
+- README: fixed the dice tray example (missing parenthesis) and the License link
+
 ## Version 1.2.1
-- Minor bug fixes
+- Fixed `DiceSet.RollSeparate` (and `Roll`) returning results that grew on every call on the same `DiceSet`
+- Definitions with no number of sides after `d` (such as `"d"`, `"d+"`, `"d-"`) now throw `ArgumentException`
 
 ## Version 1.2.0
 - Added a modifier example implementing IModifier to illustrate a possible use of the interface

@@ -1,4 +1,4 @@
-# BB_RPG_DiceSet
+﻿# BB_RPG_DiceSet
 
 ## Table of Contents
 
@@ -22,7 +22,7 @@ The dice roll results are determined using a cryptographic random function, and 
 - Standard Dice Types: Roll any of the commonly used dice types, including d4, d6, d8, d10, d12, d20, and d100.
 - Custom Dice Types: Create dice with any number of sides using the Die class constructor. This allows you to define unique dice types like D32 or D7 for specialized game mechanics.
 - Multiple Dice Roll using Dice Set: Specify the number of dice and their type with a concise notation like "3d10" to roll three ten-sided dice simultaneously.
-- Dice impermanency: every cal to the Roll() method performs a new roll of the IRollable object
+- Dice impermanency: every call to the Roll() method performs a new roll of the IRollable object
 - Modifiers: Apply bonuses or penalties directly within the notation. For example, "3d10+5" rolls three ten-sided dice and adds a +5 modifier to the final result.
 - Dice Trays: Combine a variety of dice rolls (including dice sets and bonuses). This allows you to efficiently roll multiple dice types together and potentially track individual results.
 
@@ -45,6 +45,7 @@ nuget install BB_RPG_DiceSet
 
 ## Versions
 Here are listed the latest versions with the description of their most prominent features, see the [Changelog](CHANGELOG.md) for more details
+- **Version 1.2.2:** DiceSetTray now works as a normal list (Count, foreach, LINQ), plus README fixes
 - **Version 1.2.1:** Fixed minor bugs
 - **Version 1.2.0:** Added a modifier example implementing IModifier interface
 - **Version 1.1.2:** Added dice from the standard set (d4, d6, d8, d10, d12, d20, d100)
@@ -117,7 +118,7 @@ DiceSetTray tray = new DiceSetTray();
 // add a new d6
 tray.Add(new Die(6));
 // add a new set of 3 ten-sided dice plus a penalty of 4
-tray.Add(new DiceSet("3d10-4");
+tray.Add(new DiceSet("3d10-4"));
 // add a separate bonus
 tray.Add(new Bonus(15));
 
@@ -134,7 +135,7 @@ Console.WriteLine($"Separated Results: Base = {setresult.Base}, Bonus = {setresu
 List<DiceResult> resultList = tray.RollTray();
 foreach (DiceResult item in resultList)
 {
-	Console.WriteLine($"Tray item Results: Base = {item .Base}, Bonus = {item .Bonus}");
+	Console.WriteLine($"Tray item Results: Base = {item.Base}, Bonus = {item.Bonus}");
 }
 ```
 
@@ -145,4 +146,4 @@ If you encounter any issues or have suggestions for improvement, please [open an
 
 ## License
 
-BB_RPG_DiceSet is licensed under the [MIT License](LICENSE).
+BB_RPG_DiceSet is licensed under the [MIT License](LICENSE.txt).
