@@ -3,6 +3,7 @@
 [![CI](https://github.com/AndreaTani/BB_RPG_DiceSet/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreaTani/BB_RPG_DiceSet/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/BB_RPG_DiceSet.svg)](https://www.nuget.org/packages/BB_RPG_DiceSet)
 [![Try it online](https://img.shields.io/badge/try%20it-online-7a2e2e)](https://andreatani.github.io/BB_RPG_DiceSet/)
+[![Write code online](https://img.shields.io/badge/write%20code-.NET%20Fiddle-512bd4)](https://dotnetfiddle.net/JENYtD)
 
 ## Table of Contents
 
@@ -32,6 +33,7 @@ BB_RPG_DiceSet empowers you to integrate comprehensive dice-rolling mechanics in
 By default the dice are rolled with a cryptographically secure random number generator, so rolls are fair and cannot be predicted; you can also plug in a seeded source to replay the same rolls.
 
 **[Try it online](https://andreatani.github.io/BB_RPG_DiceSet/)**: roll dice notation, replay rolls with a seed and build a dice tray in your browser, with nothing to install. The page runs this library compiled to WebAssembly.
+To write your own C# against the library before installing it, open the **[.NET Fiddle playground](https://dotnetfiddle.net/JENYtD)** (.NET 10 with the BB_RPG_DiceSet package already added), edit the code and press Run.
 
 ## Features
 
