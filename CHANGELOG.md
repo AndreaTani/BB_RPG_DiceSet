@@ -21,6 +21,7 @@
 - Trays can be nested (a tray cannot contain itself, directly or through another tray), and have a `Label` (default `"Tray"`) and a `ToString()` such as `"[d6, 3d10-4, +15]"`
 - **Breaking:** `IModifier.Modify` now returns `DiceResult` instead of `int`, so modifiers keep the dice and bonus parts separate
 - **Breaking:** removed `ExampleAdvantageModifier` from the package (an advantage example will be in the README)
+- Added a release workflow: merging a version change into master publishes the package to NuGet (Trusted Publishing), creates the GitHub Release and unlists older versions except 1.2.2
 
 ## Version 1.2.2
 - Fixed `DiceSetTray`: items are now stored in the tray itself, so `Count`, `foreach`, indexers and LINQ see them, and items added through a `List<IRollable>` reference are rolled too

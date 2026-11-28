@@ -1,0 +1,155 @@
+# Release workflow for BB_RPG_DiceSet.
+#
+# What this file does, in plain English:
+# - It runs on every push to any branch, and when started by hand (Actions tab > Release > Run workflow).
+# - It reads the package version from BB_RPG_DiceSet/BB_RPG_DiceSet.csproj (<Version>) and checks whether
+#   a Git tag "v<version>" already exists. If it does, that version was already released: the run logs
+#   "already released, nothing to do" and stops. This is the normal case: a merge that doesn't change
+#   <Version> does nothing.
+# - For a new version it restores, builds, runs the unit tests and packs the .nupkg and .snupkg files.
+# - Real release, ONLY for a push to master:
+#     1. logs in to nuget.org with Trusted Publishing (no API key is stored anywhere; GitHub proves to
+#        nuget.org that this workflow is running, and nuget.org hands back a key valid for one hour),
+#     2. pushes the package (the symbols package .snupkg is pushed with it automatically),
+#     3. creates the GitHub Release "v<version>", which also creates the tag, with the CHANGELOG section
+#        for that version as notes and the package files attached,
+#     4. for a stable version (no "-", e.g. 2.0.0 but not 2.0.0-preview.1) unlists every older version on
+#        nuget.org except 1.2.2. nuget.org's "deprecated" flag can't be set through its API, so unlisting
+#        is the closest thing: unlisted versions stay downloadable for existing users but are hidden from
+#        search. A failure to unlist is a warning, not a failed release.
+# - Dry run, on every other branch and for manual runs: everything above except logging in, pushing,
+#   creating the release/tag and unlisting. The unlist step only prints what it would do.
+#
+# To release: change <Version> in the csproj (and the CHANGELOG heading), then merge into master.
+
+name: Release
+
+on:
+  push:
+    branches: ['**']   # every branch: real release on master, dry run elsewhere
+  workflow_dispatch:   # manual run from the Actions tab (always a dry run)
+
+# contents: write lets the workflow create the tag and the GitHub Release;
+# id-token: write lets it ask GitHub for the identity token that Trusted Publishing needs.
+permissions:
+  contents: write
+  id-token: write
+
+# Never run two releases at once, and never cancel one that has started.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # true only for a push to master; everywhere else the run is a dry run
+  IS_RELEASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the code with the full history, so existing tags are visible.
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Install the .NET SDK version that global.json asks for.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Read <Version> from the csproj and check whether the tag v<version> already exists.
+      - name: Read the version
+        id: version
+        run: |
+          version="$(dotnet msbuild BB_RPG_DiceSet/BB_RPG_DiceSet.csproj -getProperty:Version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "v$version already released, nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            if [ "$IS_RELEASE" = "true" ]; then
+              echo "v$version is new: releasing it."
+            else
+              echo "v$version is new: dry run (only a push to master releases)."
+            fi
+          fi
+
+      # Download the NuGet packages the projects depend on.
+      - name: Restore packages
+        if: steps.version.outputs.exists == 'false'
+        run: dotnet restore
+
+      # Compile the library and the tests in Release mode.
+      - name: Build
+        if: steps.version.outputs.exists == 'false'
+        run: dotnet build --no-restore -c Release
+
+      # Run the fast unit tests; the statistical tests run in the CI workflow.
+      - name: Unit tests
+        if: steps.version.outputs.exists == 'false'
+        run: dotnet test --no-build -c Release --filter-not-trait "Category=Statistical"
+
+      # Create the package (.nupkg) and the symbols package (.snupkg) in the out folder.
+      - name: Pack
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          dotnet pack --no-build -c Release -o out
+          ls -l out
+
+      # Take the CHANGELOG section for this version as the release notes (or a link if it isn't found).
+      - name: Prepare release notes
+        if: steps.version.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v version="$VERSION" '
+            /^## / { if (found) exit; if (index($0, "## Version " version) == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/master/CHANGELOG.md)." > release-notes.md
+          fi
+          cat release-notes.md
+
+      # Real release only: log in to nuget.org with Trusted Publishing to get a short-lived API key.
+      - name: Log in to NuGet (Trusted Publishing)
+        id: login
+        if: steps.version.outputs.exists == 'false' && env.IS_RELEASE == 'true'
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      # Real release only: push the package; the matching .snupkg next to it is pushed too.
+      - name: Push to NuGet
+        if: steps.version.outputs.exists == 'false' && env.IS_RELEASE == 'true'
+        run: dotnet nuget push "out/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      # Real release only: create the GitHub Release and the tag v<version> on this commit.
+      - name: Create the GitHub Release
+        if: steps.version.outputs.exists == 'false' && env.IS_RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          prerelease=""
+          case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "v$VERSION" out/*.nupkg out/*.snupkg \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file release-notes.md $prerelease
+
+      # Real release of a stable version only: unlist older versions on nuget.org, keeping 1.2.2.
+      - name: Unlist old versions on NuGet
+        if: steps.version.outputs.exists == 'false' && env.IS_RELEASE == 'true' && !contains(steps.version.outputs.version, '-')
+        continue-on-error: true
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet run build/UnlistOldVersions.cs -- "${{ steps.version.outputs.version }}" 1.2.2
+
+      # Dry run only: show which versions a real release would unlist (needs no key, changes nothing).
+      - name: Unlist old versions on NuGet (dry run)
+        if: steps.version.outputs.exists == 'false' && env.IS_RELEASE != 'true'
+        run: dotnet run build/UnlistOldVersions.cs -- --dry-run "${{ steps.version.outputs.version }}" 1.2.2
