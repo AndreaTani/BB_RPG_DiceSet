@@ -1,5 +1,10 @@
 ﻿# Version history
 
+## Version 2.0.0 (in progress)
+- **Breaking:** the package now targets .NET 10 (`net10.0`) only. Apps on .NET 6, 8 or 9 should stay on 1.2.2
+- The package now ships its XML documentation file, so IntelliSense shows the descriptions of every public member, and a symbols package (`.snupkg`) for debugging
+- Package metadata cleaned up: no more license-acceptance prompt on install, clearer authors, description and tags
+
 ## Version 1.2.2
 - Fixed `DiceSetTray`: items are now stored in the tray itself, so `Count`, `foreach`, indexers and LINQ see them, and items added through a `List<IRollable>` reference are rolled too
 - `DiceSetTray(List<IRollable>)` now copies the list, so later changes to the caller's list no longer change the tray

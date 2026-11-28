@@ -51,12 +51,14 @@ namespace BB_RPG_DiceSet
             _max = (_numberOfDice * _numberOfSides) + _bonus;
         }
 
+        /// <inheritdoc/>
         public int Roll()
         {
             var result = RollSeparate();
             return result.Total;
         }
 
+        /// <inheritdoc/>
         public DiceResult RollSeparate()
         {
             Die die = new(_numberOfSides);
@@ -73,21 +75,25 @@ namespace BB_RPG_DiceSet
             return diceResult;
         }
 
+        /// <inheritdoc/>
         public string GetLabel()
         {
             return _label;
         }
 
+        /// <inheritdoc/>
         public void SetLabel(string label)
         {
             _label = label;
         }
 
+        /// <inheritdoc/>
         public int Max()
         {
             return _max;
         }
 
+        /// <inheritdoc/>
         public int Min()
         {
             return _min;

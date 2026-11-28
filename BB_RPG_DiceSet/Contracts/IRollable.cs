@@ -20,7 +20,7 @@
         /// <summary>
         /// Gets the label of the dice-like object
         /// </summary>
-        /// <returns>A <see cref="string"/> containg the label of the dice-like object. Can be used to identify the kind of dice-like object used, for what purpose or the damage type for caertain RPG systems</returns>
+        /// <returns>A <see cref="string"/> containing the label of the dice-like object. Can be used to identify the kind of dice-like object used, for what purpose or the damage type for certain RPG systems</returns>
         public string GetLabel();
 
         /// <summary>
@@ -30,13 +30,13 @@
         public void SetLabel(string label);
 
         /// <summary>
-        /// Gets the maximum nuber a dice-like object can return
+        /// Gets the maximum number a dice-like object can return
         /// </summary>
         /// <returns><see cref="int"/></returns>
         public int Max();
 
         /// <summary>
-        /// Gets the minimum nuber a dice-like object can return
+        /// Gets the minimum number a dice-like object can return
         /// </summary>
         /// <returns><see cref="int"/></returns>
         public int Min();

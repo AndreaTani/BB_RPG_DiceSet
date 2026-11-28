@@ -7,6 +7,11 @@
     /// </summary>
     public class ExampleAdvantageModifier : IModifier
     {
+        /// <summary>
+        /// Rolls the <see cref="IRollable"/> object twice and keeps the higher result
+        /// </summary>
+        /// <param name="rollableObject">The <see cref="IRollable"/> object to roll</param>
+        /// <returns>The higher of the two totals</returns>
         public int Modify(IRollable rollableObject)
         {
             int result1 = rollableObject.Roll();

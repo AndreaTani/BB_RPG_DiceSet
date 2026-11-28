@@ -1,39 +1,38 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-    <Title>BlackBull RPG Dice set</Title>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/AndreaTani/BB_RPG_DiceSet</RepositoryUrl>
-    <PackageTags>rpg; dice; random; dice roll; dice set; dice tray</PackageTags>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+
+    <PackageId>BB_RPG_DiceSet</PackageId>
+    <Version>2.0.0-preview.1</Version>
+    <Authors>AndreaTani</Authors>
+    <Company>BlackBullSoftware</Company>
+    <Title>BlackBull RPG Dice Set</Title>
+    <Description>Dice rolling for tabletop RPG tools: dice, dice notation (2d6+3), bonuses, trays and modifiers.</Description>
+    <PackageTags>rpg;ttrpg;dice;dice-roller;dice-notation;random</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>rpg.jpg</PackageIcon>
-    <Authors>$(AssemblyName), AndreaTani</Authors>
-    <Company>$(Authors), BlackBullSoftware</Company>
-    <PackageIcon>rpg.jpg</PackageIcon>
-    <Description>A simple C# library for simulating dice rolls</Description>
-    <AssemblyVersion>1.2.2</AssemblyVersion>
-    <FileVersion>1.2.2</FileVersion>
-    <Version>1.2.2</Version>
+    <PackageProjectUrl>https://github.com/AndreaTani/BB_RPG_DiceSet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AndreaTani/BB_RPG_DiceSet</RepositoryUrl>
+    <PackageReleaseNotes>https://github.com/AndreaTani/BB_RPG_DiceSet/blob/master/CHANGELOG.md</PackageReleaseNotes>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Update="rpg.jpg">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="rpg.jpg" Pack="true" PackagePath="" />
-    <None Update="README.md">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="..\README.md" Pack="true" PackagePath="" />
-    <None Update="CHANGELOG.md">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="..\CHANGELOG.md" Pack="true" PackagePath="" />
+    <None Include="rpg.jpg" Pack="true" PackagePath="\" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\CHANGELOG.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

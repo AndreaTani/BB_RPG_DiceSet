@@ -1,5 +1,8 @@
 ﻿namespace BB_RPG_DiceSet
 {
+    /// <summary>
+    /// A group of <see cref="IRollable"/> objects (dice, dice sets, bonuses) that are rolled together
+    /// </summary>
     public class DiceSetTray : List<IRollable>
     {
         /// <summary>
@@ -77,8 +80,7 @@
         /// <summary>
         /// Roll the <c>DiceSetTray</c>
         /// </summary>
-        /// <returns>A <see cref="List{T}"/> containing each dice-like object in the tray with their base and bonus/penalty results</returns>
-        /// <remarks><see cref="T"/> is <see cref="DiceResult"/></remarks>
+        /// <returns>A list with one <see cref="DiceResult"/> for each dice-like object in the tray, in order, with their base and bonus/penalty results</returns>
         public List<DiceResult> RollTray()
         {
             var result = new List<DiceResult>();
@@ -93,7 +95,7 @@
         }
 
         /// <summary>
-        /// Gets the minimum nuber a dice-like object can return
+        /// Gets the minimum number the tray can return (the sum of every item's minimum)
         /// </summary>
         /// <returns><see cref="int"/></returns>
         public int Min()
@@ -102,7 +104,7 @@
         }
 
         /// <summary>
-        /// Gets the maximum nuber a dice-like object can return
+        /// Gets the maximum number the tray can return (the sum of every item's maximum)
         /// </summary>
         /// <returns><see cref="int"/></returns>
         public int Max()

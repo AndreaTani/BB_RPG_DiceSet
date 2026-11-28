@@ -24,11 +24,13 @@ namespace BB_RPG_DiceSet
             _label = $"D{sides}";
         }
 
+        /// <inheritdoc/>
         public int Roll()
         {
             return RandomNumberGenerator.GetInt32(1, _sides + 1);
         }
 
+        /// <inheritdoc/>
         public DiceResult RollSeparate()
         {
             _diceResult.Base = Roll();
@@ -37,21 +39,25 @@ namespace BB_RPG_DiceSet
             return _diceResult;
         }
 
+        /// <inheritdoc/>
         public string GetLabel()
         {
             return _label;
         }
 
+        /// <inheritdoc/>
         public void SetLabel(string label)
         {
             _label = label;
         }
 
+        /// <inheritdoc/>
         public int Max()
         {
             return _sides;
         }
 
+        /// <inheritdoc/>
         public int Min()
         {
             return 1;
