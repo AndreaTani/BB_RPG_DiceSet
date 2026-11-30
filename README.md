@@ -331,7 +331,9 @@ public DiceResult Modify(IRollable rollable)
 ## Contributing
 
 Feel free to contribute to the development of BB_RPG_DiceSet.
-If you encounter any issues or have suggestions for improvement, please [open an issue](https://github.com/AndreaTani/BB_RPG_DiceSet/issues) or submit a pull request.
+If you encounter any issues or have suggestions for improvement, please [open an issue](https://github.com/AndreaTani/BB_RPG_DiceSet/issues/new/choose) or submit a pull request.
+Read the [contributing guide](https://github.com/AndreaTani/BB_RPG_DiceSet/blob/master/.github/CONTRIBUTING.md) for how to build, test and propose changes; everyone taking part follows the [Code of Conduct](https://github.com/AndreaTani/BB_RPG_DiceSet/blob/master/.github/CODE_OF_CONDUCT.md).
+To report a security problem privately, see the [security policy](https://github.com/AndreaTani/BB_RPG_DiceSet/blob/master/.github/SECURITY.md).
 
 The online demo is the Blazor WebAssembly app in `BB_RPG_DiceSet.Demo`. Run it locally with `dotnet run --project BB_RPG_DiceSet.Demo`; a push to `master` that changes the demo or the library publishes it to GitHub Pages.
 

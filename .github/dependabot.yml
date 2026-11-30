@@ -1,0 +1,32 @@
+# Dependabot keeps the dependencies up to date by opening pull requests.
+#
+# What this file does, in plain English:
+# - Once a week GitHub checks whether newer versions exist of the NuGet packages
+#   the projects use, and of the GitHub Actions the workflows use.
+# - When it finds some, it opens ONE pull request per ecosystem (the updates are grouped),
+#   and CI runs on it as on any other pull request. You review and merge it yourself.
+# - Merging a Dependabot pull request never publishes a NuGet package,
+#   because it does not change <Version>.
+# - Major versions of the .NET packages (for example 10.x to 11.x) are ignored:
+#   moving to a new .NET version is a decision for a planned release, not an automatic update.
+
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns: ['*']
+    ignore:
+      - dependency-name: 'Microsoft.AspNetCore.*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']

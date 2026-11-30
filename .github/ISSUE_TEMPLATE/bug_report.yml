@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in the library does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! For a security problem, do not use this form:
+        follow the [security policy](https://github.com/AndreaTani/BB_RPG_DiceSet/security/policy) instead.
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: input
+    id: dotnet
+    attributes:
+      label: .NET version
+      placeholder: ".NET 10"
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code that reproduces the problem
+      description: The shortest code sample you can write. A .NET Fiddle link works too.
+      render: csharp
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to happen
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Include the full exception message and stack trace, if any.
+    validations:
+      required: true

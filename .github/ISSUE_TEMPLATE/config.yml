@@ -1,0 +1,13 @@
+# Settings for the "New issue" page.
+# blank_issues_enabled: false hides the "Open a blank issue" link, so every issue uses a form.
+blank_issues_enabled: false
+contact_links:
+  - name: Try the library online
+    url: https://andreatani.github.io/BB_RPG_DiceSet/
+    about: Roll dice notation in your browser to check how the library behaves.
+  - name: Write code online (.NET Fiddle)
+    url: https://dotnetfiddle.net/JENYtD
+    about: A ready-made playground with the package installed, handy for sharing a code sample.
+  - name: Report a security vulnerability
+    url: https://github.com/AndreaTani/BB_RPG_DiceSet/security/advisories/new
+    about: Please report security problems privately, not as a public issue.

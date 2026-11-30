@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a new feature or an improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The dice mechanic or use case you need, for example "roll 4d6 and keep the 3 highest".
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How could it work?
+      description: Optional. The API or dice notation you imagine, with a short code sample.
+      render: csharp
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds or alternatives you considered
